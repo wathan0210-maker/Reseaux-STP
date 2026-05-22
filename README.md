@@ -113,7 +113,10 @@ Définition des types et structures représentant les équipements du réseau :
 | `Switch` | adresse MAC, nombre de ports, priorité, table de commutation |
 | `Reseau` | tableau d'équipements + tableau de liens (graphe étiqueté) |
 
-Fonctions d'affichage fournies : adresse MAC en hexadécimal, adresse IP en notation décimale pointée, table de commutation, réseau complet.
+- Adresse MAC en hexadécimal
+- Adresse IP en notation décimale pointée
+- Table de commutation
+- Réseau complet
 
 ### Étape 2 - Fichier de configuration
 
