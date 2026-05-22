@@ -84,41 +84,126 @@ git pull origin main
 
 Il est important de mettre à jour son dépôt à chaque fois que l'on souhaite modifier un fichier dans celui-ci pour obtenir les mises à jours des autres commits.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+# Projet SAE 23 — Réseaux
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+> Simulation d'un réseau local en C : structures de données, commutation Ethernet et protocole STP.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Projet réalisé dans le cadre de la SAE2.3 du département informatique de l'IUT Robert Schuman (Université de Strasbourg).
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+---
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Objectifs
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- Modéliser un réseau local à l'aide d'un graphe étiqueté
+- Représenter les équipements réseau (stations, switchs) avec leurs propriétés
+- Simuler la commutation de trames Ethernet
+- Implémenter le protocole **Spanning Tree Protocol (STP)** par échange de BPDU
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+---
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## Structure du projet
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```
+sae2.3-reseaux/
+├── reseau.h       # Déclarations des structures et prototypes
+├── reseau.c       # Implémentation des structures et fonctions
+├── ethernet.h     # Structure d'une trame Ethernet
+├── ethernet.c     # Commutation de trames (étape 3)
+├── stp.h          # Protocole STP / BPDU
+├── stp.c          # Algorithme STP (étape 4)
+├── main.c         # Programme principal / démonstrations
+├── reseau.conf    # Exemple de fichier de configuration
+└── README.md
+```
 
-## Ratio Nathan Wilhelm
+---
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Étapes du projet
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### Étape 1 — Structures de données
 
-## License
-For open source projects, say how it is licensed.
+Définition des types et structures représentant les équipements du réseau :
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+| Type | Champs |
+|---|---|
+| `AdresseMAC` | 6 octets (`uint8_t[6]`) |
+| `AdresseIP` | 4 octets (`uint8_t[4]`) |
+| `Station` | adresse MAC + adresse IP |
+| `Switch` | adresse MAC, nombre de ports, priorité, table de commutation |
+| `Reseau` | tableau d'équipements + tableau de liens (graphe étiqueté) |
+
+Fonctions d'affichage fournies : adresse MAC en hexadécimal, adresse IP en notation décimale pointée, table de commutation, réseau complet.
+
+### Étape 2 — Fichier de configuration
+
+Chargement d'un réseau depuis un fichier texte au format suivant :
+
+```
+<nb_équipements> <nb_liens>
+<type>;<mac>[;<ip> | ;<nb_ports>;<priorité>]
+...
+<src>;<dst>;<coût>
+...
+```
+
+- Type `1` = station, type `2` = switch
+- Les switchs apparaissent toujours en premier
+- Coûts des liens selon le débit : 10 Mb/s → 100, 100 Mb/s → 19, 1 Gb/s → 4
+
+**Exemple (`reseau.conf`) :**
+
+```
+4 3
+2;01:45:23:a6:f7:ab;8;1024
+1;54:d6:a6:82:c5:23;130.79.80.21
+1;c8:69:72:5e:43:af;130.79.80.27
+1;77:ac:d6:82:12:23;130.79.80.42
+0;1;4
+0;2;19
+0;3;4
+```
+
+### Étape 3 — Commutation de trames Ethernet
+
+Simulation de l'échange de trames Ethernet dans le réseau local. La structure `Trame` respecte fidèlement le format réel :
+
+| Champ | Taille |
+|---|---|
+| Préambule | 7 octets |
+| SFD | 1 octet |
+| Adresse destination | 6 octets |
+| Adresse source | 6 octets |
+| Type | 2 octets |
+| Données (+ bourrage) | 46 à 1500 octets |
+| FCS | 4 octets |
+
+### Étape 4 — Spanning Tree Protocol (STP)
+
+Implémentation du protocole STP par échange de BPDU entre les switchs jusqu'à convergence. À la fin de l'algorithme, chaque port est dans l'un des états suivants :
+
+- **Racine** — port racine du switch (un par switch)
+- **Désigné** — port ouvert à la transmission
+- **Bloqué** — port coupé pour éliminer les cycles
+
+---
+
+## Compilation
+
+```bash
+gcc -Wall -Wextra -o sae main.c reseau.c ethernet.c stp.c
+```
+
+---
+
+## Utilisation
+
+```bash
+# Lancer avec un fichier de configuration
+./sae reseau.conf
+```
+
+---
+
+## Auteurs
+
+Projet réalisé en trinôme — IUT Robert Schuman, Département Informatique, Université de Strasbourg.
