@@ -206,4 +206,10 @@ gcc -Wall -Wextra -o sae main.c reseau.c ethernet.c stp.c
 
 ## Auteurs
 
-Projet réalisé en trinôme — IUT Robert Schuman, Département Informatique, Université de Strasbourg.
+Projet réalisé en trinôme :
+
+- Nathan WEISS
+- Nathan WILHELM
+- Oscar MAGOULES
+
+IUT Robert Schuman, Département Informatique, Université de Strasbourg.
