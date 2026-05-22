@@ -101,7 +101,7 @@ Projet réalisé dans le cadre de la SAE2.3 du département informatique de l'IU
 
 ## Étapes du projet
 
-### Étape 1 - Structures de données [en cours acctuellement]
+### Étape 1 - Structures de données [En cours...]
 
 Définition des types et structures représentant les équipements du réseau :
 
@@ -122,11 +122,11 @@ Définition des types et structures représentant les équipements du réseau :
 
 null
 
-### Étape 3 — Commutation de trames Ethernet
+### Étape 3 - Commutation de trames Ethernet
 
 null
 
-### Étape 4 — Spanning Tree Protocol (STP)
+### Étape 4 - Spanning Tree Protocol (STP)
 
 null
 
