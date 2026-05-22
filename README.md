@@ -212,4 +212,8 @@ Projet réalisé en trinôme :
 - Nathan WILHELM
 - Oscar MAGOULES
 
+Superviseur :
+
+- Mathieu ZIMMERMANN
+
 IUT Robert Schuman, Département Informatique, Université de Strasbourg.
