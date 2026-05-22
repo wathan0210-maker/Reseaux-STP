@@ -17,19 +17,19 @@ git config --global user.name "[Prenom] [Nom]"
 git config --global user.email "[login]@unistra.fr"
 ```
 
-3] Côner le dépôt SAE_2.4 sur sa machine locale :
+3] Côner le dépôt "SAE 23 - Réseaux"  sur sa machine locale :
 
 ```sh
-git clone https://git.unistra.fr/nathan.weiss/sae_2.4.git
+git clone https://git.unistra.fr/nathan.weiss/sae-23-reseaux.git
 ```
 
-Si toutes les étapes ont été respectées, vous avez maintenant un dossier `sae_2.4` sur votre machine qui contient tous les éléments du dépôt Git.
+Si toutes les étapes ont été respectées, vous avez maintenant un dossier `sae-23-reseaux` sur votre machine qui contient tous les éléments du dépôt Git.
 
 ### Comment envoyer son travail ?
 
 1] Pour commencer, il faut créer un fichier `.gitignore`
 
-Un fichier `.gitignor`e sert à indiquer à Git quels fichiers ou dossiers il ne doit pas prendre en compte.
+Un fichier `.gitignore` sert à indiquer à Git quels fichiers ou dossiers il ne doit pas prendre en compte.
 
 Dans un projet Visual Studio, le dossier `.vs` contient des fichiers temporaires et des paramètres locaux qui ne doivent pas être envoyés sur GitHub.
 
@@ -38,6 +38,7 @@ On crée donc un fichier `.gitignore` pour éviter les erreurs et garder le dép
 ```sh
 echo .vs/ > .gitignore
 echo bin/ >> .gitignore
+echo built/ >> .gitignore
 echo obj/ >> .gitignore
 echo *.user >> .gitignore
 ```
