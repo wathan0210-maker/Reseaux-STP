@@ -133,7 +133,7 @@ null
 ## Compilation
 
 ```bash
-gcc -Wall -Wextra -o sae main.c reseau.c ethernet.c stp.c
+gcc -Wall -Wextra -o .............
 ```
 
 ## Utilisation
