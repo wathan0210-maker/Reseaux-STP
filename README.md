@@ -140,7 +140,7 @@ gcc -Wall -Wextra -o .............
 
 ```bash
 # Lancer avec un fichier de configuration
-./sae reseau.conf
+./sae ...........
 ```
 
 ## Auteurs
