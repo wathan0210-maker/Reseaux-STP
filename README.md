@@ -84,7 +84,7 @@ git pull origin main
 
 Il est important de mettre à jour son dépôt à chaque fois que l'on souhaite modifier un fichier dans celui-ci pour obtenir les mises à jours des autres commits.
 
-# Projet SAE 23 — Réseaux
+# Projet SAE 23 - Réseaux
 
 > Simulation d'un réseau local en C : structures de données, commutation Ethernet et protocole STP.
 
@@ -99,28 +99,9 @@ Projet réalisé dans le cadre de la SAE2.3 du département informatique de l'IU
 - Simuler la commutation de trames Ethernet
 - Implémenter le protocole **Spanning Tree Protocol (STP)** par échange de BPDU
 
----
-
-## Structure du projet
-
-```
-sae2.3-reseaux/
-├── reseau.h       # Déclarations des structures et prototypes
-├── reseau.c       # Implémentation des structures et fonctions
-├── ethernet.h     # Structure d'une trame Ethernet
-├── ethernet.c     # Commutation de trames (étape 3)
-├── stp.h          # Protocole STP / BPDU
-├── stp.c          # Algorithme STP (étape 4)
-├── main.c         # Programme principal / démonstrations
-├── reseau.conf    # Exemple de fichier de configuration
-└── README.md
-```
-
----
-
 ## Étapes du projet
 
-### Étape 1 — Structures de données
+### Étape 1 - Structures de données [en cours acctuellement]
 
 Définition des types et structures représentant les équipements du réseau :
 
@@ -134,56 +115,15 @@ Définition des types et structures représentant les équipements du réseau :
 
 Fonctions d'affichage fournies : adresse MAC en hexadécimal, adresse IP en notation décimale pointée, table de commutation, réseau complet.
 
-### Étape 2 — Fichier de configuration
+### Étape 2 - Fichier de configuration
 
-Chargement d'un réseau depuis un fichier texte au format suivant :
-
-```
-<nb_équipements> <nb_liens>
-<type>;<mac>[;<ip> | ;<nb_ports>;<priorité>]
-...
-<src>;<dst>;<coût>
-...
-```
-
-- Type `1` = station, type `2` = switch
-- Les switchs apparaissent toujours en premier
-- Coûts des liens selon le débit : 10 Mb/s → 100, 100 Mb/s → 19, 1 Gb/s → 4
-
-**Exemple (`reseau.conf`) :**
-
-```
-4 3
-2;01:45:23:a6:f7:ab;8;1024
-1;54:d6:a6:82:c5:23;130.79.80.21
-1;c8:69:72:5e:43:af;130.79.80.27
-1;77:ac:d6:82:12:23;130.79.80.42
-0;1;4
-0;2;19
-0;3;4
-```
+---
 
 ### Étape 3 — Commutation de trames Ethernet
 
-Simulation de l'échange de trames Ethernet dans le réseau local. La structure `Trame` respecte fidèlement le format réel :
-
-| Champ | Taille |
-|---|---|
-| Préambule | 7 octets |
-| SFD | 1 octet |
-| Adresse destination | 6 octets |
-| Adresse source | 6 octets |
-| Type | 2 octets |
-| Données (+ bourrage) | 46 à 1500 octets |
-| FCS | 4 octets |
+---
 
 ### Étape 4 — Spanning Tree Protocol (STP)
-
-Implémentation du protocole STP par échange de BPDU entre les switchs jusqu'à convergence. À la fin de l'algorithme, chaque port est dans l'un des états suivants :
-
-- **Racine** — port racine du switch (un par switch)
-- **Désigné** — port ouvert à la transmission
-- **Bloqué** — port coupé pour éliminer les cycles
 
 ---
 
