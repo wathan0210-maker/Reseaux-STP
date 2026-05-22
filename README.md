@@ -117,15 +117,15 @@ Fonctions d'affichage fournies : adresse MAC en hexadécimal, adresse IP en nota
 
 ### Étape 2 - Fichier de configuration
 
----
+null
 
 ### Étape 3 — Commutation de trames Ethernet
 
----
+null
 
 ### Étape 4 — Spanning Tree Protocol (STP)
 
----
+null
 
 ## Compilation
 
@@ -133,16 +133,12 @@ Fonctions d'affichage fournies : adresse MAC en hexadécimal, adresse IP en nota
 gcc -Wall -Wextra -o sae main.c reseau.c ethernet.c stp.c
 ```
 
----
-
 ## Utilisation
 
 ```bash
 # Lancer avec un fichier de configuration
 ./sae reseau.conf
 ```
-
----
 
 ## Auteurs
 
