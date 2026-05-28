@@ -107,11 +107,11 @@ Définition des types et structures représentant les équipements du réseau :
 
 | Type | Champs |
 |---|---|
-| `AdresseMAC` | 6 octets (`uint8_t[6]`) |
-| `AdresseIP` | 4 octets (`uint8_t[4]`) |
-| `Station` | adresse MAC + adresse IP |
-| `Switch` | adresse MAC, nombre de ports, priorité, table de commutation |
-| `Reseau` | tableau d'équipements + tableau de liens (graphe étiqueté) |
+| `adresse_mac` | 6 octets (`uint8_t[6]`) |
+| `adresse_ipv4` | 4 octets (`uint8_t[4]`) |
+| `station` | adresse MAC + adresse IP |
+| `commutateur` | adresse MAC, nombre de ports, priorité, table de commutation |
+| `reseau` | tableau d'équipements + tableau de liens (graphe étiqueté) |
 
 - Adresse MAC en hexadécimal
 - Adresse IP en notation décimale pointée
