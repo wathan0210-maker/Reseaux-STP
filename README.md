@@ -109,13 +109,14 @@ Définition des types et structures représentant les équipements du réseau :
 |---|---|
 | `adresse_mac` | 6 octets (`uint8_t[6]`) |
 | `adresse_ipv4` | 4 octets (`uint8_t[4]`) |
-| `station` | adresse MAC + adresse IP |
+| `hote` | adresse MAC + adresse IP |
 | `commutateur` | adresse MAC, nombre de ports, priorité, table de commutation |
+| `equipement` | type (TYPE_HOTE ou TYPE_COMMUTATEUR), union de hote et commutateur |
 | `reseau` | tableau d'équipements + tableau de liens (graphe étiqueté) |
 
 - Adresse MAC en hexadécimal
 - Adresse IP en notation décimale pointée
-- Table de commutation
+- Table de commutation -> liste de struct `adresse_mac` avec le numéro de port (peut être dico)
 - Réseau complet
 
 ### Étape 2 - Fichier de configuration
