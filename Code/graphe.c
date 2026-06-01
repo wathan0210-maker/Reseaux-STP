@@ -138,17 +138,46 @@ size_t index_arete(graphe const *g, arete a)
     // retourne l'index de l'arête au sein du tableau d'arêtes de g si l'arête a existe dans g,
     // la valeur UNKNOWN_INDEX sinon
 
-     for(size_t i = 0; i < g->nb_aretes; i++)
+    for(size_t i = 0; i < g -> nb_aretes; i++)
     {
         arete ai = g->aretes[i];
-        if((ai.s1 == a.s1 && ai.s2 == a.s2) || 
-           (ai.s1 == a.s2 && ai.s2 == a.s1))
+
+        if((ai.s1 == a.s1 && ai.s2 == a.s2) || (ai.s1 == a.s2 && ai.s2 == a.s1))
         {
             return i; 
         }
     }
     
     return UNKNOWN_INDEX; 
+}
+
+// Retourne le poids de l'arête a, ou 0.0 si elle n'existe pas
+double poids_arete(graphe const *g, arete a)
+{
+    size_t idx = index_arete(g, a);
+
+    if (idx == UNKNOWN_INDEX)
+    {
+        return 0.0;
+    }
+    
+    return g->aretes[idx].poids;
+}
+
+// Modifie le poids de l'arête a
+// Retourne true si l'arête existe et a été modifiée, false sinon
+bool set_poids_arete(graphe *g, arete a, double poids)
+{
+    size_t idx = index_arete(g, a);
+    
+    if (idx == UNKNOWN_INDEX)
+    {
+        return false;
+    }
+
+    g->aretes[idx].poids = poids;
+
+    return true;
 }
 
 size_t sommets_adjacents(graphe const *g, sommet s, sommet sa[])

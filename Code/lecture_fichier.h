@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "type.h"
+#include "graphe.h"
 
 /*
 Faire une structure permettant de lire le fichiers textes de configuration fournis
@@ -19,7 +20,7 @@ adresse_mac parser_mac(const char *chaine) {
     
            return mac;
 }
-
+ 
 // Passer d'un texte en adresse Ipv4 : "130.79.80.1" -> adresse_ipv4
 adresse_ipv4 parser_ip(const char *chaine) {
     
@@ -44,5 +45,9 @@ size_t nb_liens(const char chemin)
 }
 
 // Lit le fichier et retourne tous les équipements crées en lisant les fichiers
-equipements lire_fichier(const char chemin)
+void lire_fichier(const char chemin)
+{
+    FILE *f = fopen(chemin, "r");
+    if (!f) { perror("fopen"); return 0; }
+}
 
