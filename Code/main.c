@@ -3,6 +3,7 @@
 #include <string.h>  
 
 int main() {
+    
     equipement e1;
     e1.type = TYPE_HOTE;
     e1.ht.mac = (adresse_mac){ {0x00,0x1A,0x2B,0x3C,0x4D,0x5E} };
@@ -18,6 +19,8 @@ int main() {
     afficher_equipement(e1);
     printf("\n");
     afficher_equipement(e2);
+
+    
 
     return 0;
 }
