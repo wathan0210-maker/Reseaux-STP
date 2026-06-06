@@ -87,9 +87,6 @@ Il est important de mettre à jour son dépôt à chaque fois que l'on souhaite 
 # Projet SAE 23 - Réseaux
 
 > Simulation d'un réseau local en C : structures de données, commutation Ethernet et protocole STP.
-
-Projet réalisé dans le cadre de la SAE2.3 du département informatique de l'IUT Robert Schuman (Université de Strasbourg).
-
 ---
 
 ## Objectifs
@@ -101,7 +98,7 @@ Projet réalisé dans le cadre de la SAE2.3 du département informatique de l'IU
 
 ## Étapes du projet
 
-### Étape 1 - Structures de données [En cours...]
+### Étape 1 - Structures de données [En cours... Nathan WILHELM]
 
 Définition des types et structures représentant les équipements du réseau :
 
@@ -113,17 +110,19 @@ Définition des types et structures représentant les équipements du réseau :
 | `commutateur` | adresse MAC, nombre de ports, priorité, table de commutation |
 | `equipement` | type (TYPE_HOTE ou TYPE_COMMUTATEUR), union de hote et commutateur |
 | `reseau` | tableau d'équipements + tableau de liens (graphe étiqueté) |
+| `lien` | 2 equipements + 1 poids (`double`) |
 
 - Adresse MAC en hexadécimal
 - Adresse IP en notation décimale pointée
-- Table de commutation -> liste de struct `adresse_mac` avec le numéro de port (peut être dico)
-- Réseau complet
+- Table de commutation -> liste de struct `adresse_mac` avec le numéro de port
+- Réseau complet (sous forme de graphe)
+- Liens ( = arêtes) 
 
-### Étape 2 - Fichier de configuration
+### Étape 2 - Fichier de configuration [En cours... Nathan WEISS]
 
 null
 
-### Étape 3 - Commutation de trames Ethernet
+### Étape 3 - Commutation de trames Ethernet [En cours... Oscar MAGOULES]
 
 null
 
