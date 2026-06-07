@@ -178,6 +178,7 @@ uint32_t estimation_nb_chromatique(graphe const *g, uint32_t n)
 
 void generer_aleatoire(graphe *g, size_t ordre, uint32_t k)
 {
+    
 }
 
 void dijkstra(graphe const *g, sommet s, double const *poids_arete, double *distance_sommet)
