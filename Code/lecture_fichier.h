@@ -5,6 +5,7 @@
 
 adresse_mac parser_mac(const char *chaine);
 adresse_ipv4 parser_ip(const char *chaine);
+
 void lire_entete(FILE *f, size_t *nb_eq, size_t *nb_liens);
 void lire_equipement(const char *ligne, equipement *eq, graphe *g);
 int  lire_equipements(FILE *f, size_t nb_eq, equipement **eq, graphe *g);
