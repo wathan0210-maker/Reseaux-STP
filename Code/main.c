@@ -1,6 +1,8 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "type.h"
-
+#include "graphe.h"
+#include "lecture_fichier.h"
 
 int main(int argc, char *argv[])
 {
@@ -9,7 +11,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    graphe g = creer_graphe();
+    graphe g = init_graphe();
     equipement *eq = NULL;
 
     size_t nb_eq = lire_fichier(argv[1], &eq, &g);
@@ -19,7 +21,7 @@ int main(int argc, char *argv[])
     }
 
     for (size_t i = 0; i < nb_eq; i++) {
-        afficher_equipement(eq[i]);
+        afficher_equipement(&eq[i]);
     }
 
     free(eq);
