@@ -66,7 +66,7 @@ int lire_equipements(FILE *f, size_t nb_eq, equipement **eq, graphe *g)
 {
     *eq = malloc(nb_eq * sizeof(equipement));
     
-    if (!*eq){return 0;}
+    if (!*eq){return 0;}    
     
     char ligne[256];
     
