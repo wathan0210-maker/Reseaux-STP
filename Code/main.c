@@ -1,32 +1,157 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "type.h"
 #include "graphe.h"
 #include "lecture_fichier.h"
 
-int main(int argc, char *argv[])
-{
-    if (argc < 2)
-    {
-        fprintf(stderr, "Usage : %s <fichier.cfg>\n", argv[0]);
-        return 1;
+/* --- Etat global ----------------------------------------- */
+
+static graphe     g;
+static equipement *eq     = NULL;
+static size_t     nb_eq   = 0;
+static int        reseau_charge = 0;
+
+/* --- Utilitaires ----------------------------------------- */
+
+int verifier_charge(void) {
+    if (!reseau_charge) {
+        printf("Aucun reseau charge. Utilisez : charger <fichier>\n");
+        return 0;
+    }
+    return 1;
+}
+
+int tokeniser(char *ligne, char *tokens[], int max) {
+    int n = 0;
+    char *tok = strtok(ligne, " \t\n");
+    while (tok && n < max) {
+        tokens[n++] = tok;
+        tok = strtok(NULL, " \t\n");
+    }
+    return n;
+}
+
+/* --- Commandes -------------------------------------------- */
+
+void cmd_charger(int argc, char *argv[]) {
+    if (argc < 1) {
+        printf("Usage : charger <fichier.cfg>\n");
+        return;
     }
 
-    graphe g = init_graphe();
-    equipement *eq = NULL;
-
-    size_t nb_eq = lire_fichier(argv[1], &eq, &g);
-    if (nb_eq == 0)
-    {
-        fprintf(stderr, "Erreur : fichier vide ou introuvable\n");
-        return 1;
+    if (reseau_charge) {
+        free(eq);
+        deinit_graphe(&g);
     }
 
-    for (size_t i = 0; i < nb_eq; i++)
-    {
+    g     = init_graphe();
+    eq    = NULL;
+    nb_eq = lire_fichier(argv[0], &eq, &g);
+
+    if (nb_eq == 0) {
+        printf("Erreur : fichier vide ou introuvable.\n");
+        reseau_charge = 0;
+        return;
+    }
+
+    reseau_charge = 1;
+    printf("Reseau charge : %u equipement(s), %u lien(s).\n",
+           (unsigned)nb_eq, (unsigned)g.nb_aretes);
+}
+
+void cmd_afficher_equipements(void) {
+    if (!verifier_charge()) return;
+    for (size_t i = 0; i < nb_eq; i++) {
+        printf("[%u] ", (unsigned)i);
         afficher_equipement(&eq[i]);
+        printf("\n");
+    }
+}
+
+void cmd_afficher_table(int argc, char *argv[]) {
+    if (!verifier_charge()) return;
+    if (argc < 1) {
+        printf("Usage : afficher_table <index>\n");
+        return;
     }
 
-    free(eq);
+    size_t idx = (size_t)atoi(argv[0]);
+    if (idx >= nb_eq) {
+        printf("Index invalide (max : %u).\n", (unsigned)(nb_eq - 1));
+        return;
+    }
+    if (eq[idx].type != TYPE_COMMUTATEUR) {
+        printf("L'equipement %u n'est pas un commutateur.\n", (unsigned)idx);
+        return;
+    }
+
+    printf("Table de commutation du commutateur %u :\n", (unsigned)idx);
+    afficher_table(&eq[idx].com.table);
+}
+
+void cmd_afficher_graphe(void) {
+    if (!verifier_charge()) return;
+    printf("Graphe : %u sommet(s), %u arete(s)\n",
+           (unsigned)g.ordre, (unsigned)g.nb_aretes);
+    for (size_t i = 0; i < g.nb_aretes; i++) {
+        arete a = g.aretes[i];
+        printf("  %u -- %u  (poids %.0f)\n",
+               (unsigned)a.s1, (unsigned)a.s2, a.poids);
+    }
+}
+
+void cmd_aide(void) {
+    printf("\nCommandes disponibles :\n");
+    printf("  charger <fichier>          Charge un reseau depuis un fichier de config\n");
+    printf("  afficher_equipements       Affiche tous les equipements\n");
+    printf("  afficher_table <index>     Affiche la table de commutation d'un switch\n");
+    printf("  afficher_graphe            Affiche les liens du graphe\n");
+    printf("  aide                       Affiche cette aide\n");
+    printf("  quitter                    Quitte le programme\n\n");
+}
+
+/* --- Boucle interactive ----------------------------------- */
+
+void boucle_interactive(void) {
+    char  ligne[256];
+    char *tokens[16];
+
+    printf("=== Simulateur de reseau local ===\n");
+    printf("Tapez 'aide' pour la liste des commandes.\n\n");
+
+    while (1) {
+        printf("> ");
+        fflush(stdout);
+
+        if (!fgets(ligne, sizeof(ligne), stdin)) break;
+        if (ligne[0] == '\n') continue;
+
+        int argc = tokeniser(ligne, tokens, 16);
+        if (argc == 0) continue;
+
+        char *cmd = tokens[0];
+
+        if      (strcmp(cmd, "charger")              == 0) cmd_charger(argc - 1, tokens + 1);
+        else if (strcmp(cmd, "afficher_equipements") == 0) cmd_afficher_equipements();
+        else if (strcmp(cmd, "afficher_table")       == 0) cmd_afficher_table(argc - 1, tokens + 1);
+        else if (strcmp(cmd, "afficher_graphe")      == 0) cmd_afficher_graphe();
+        else if (strcmp(cmd, "aide")                 == 0) cmd_aide();
+        else if (strcmp(cmd, "quitter")              == 0) break;
+        else printf("Commande inconnue : '%s'. Tapez 'aide'.\n", cmd);
+    }
+
+    printf("Au revoir.\n");
+}
+
+/* --- Point d'entree --------------------------------------- */
+
+int main(void) {
+    boucle_interactive();
+
+    if (reseau_charge) {
+        free(eq);
+        deinit_graphe(&g);
+    }
     return 0;
 }

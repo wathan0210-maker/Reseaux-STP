@@ -51,4 +51,4 @@ size_t index_arete(graphe const *g, arete a);
 
 size_t sommets_adjacents(graphe const *g, sommet s, sommet sa[]);
 
-void dijkstra(graphe const *g, sommet s, double const *poids_arete, double *distance_sommet);
+void dijkstra(graphe const *g, sommet source, double const *poids_arete, double *distance_sommet);

@@ -1,4 +1,5 @@
 #include "graphe.h"
+#include <stdio.h>
 #include <string.h>
 
 
@@ -137,7 +138,6 @@ void visite_composante_connexe(graphe const *g, sommet s, bool *visite)
     
 }
 
-
 bool sont_connectes(graphe const *g, sommet s1, sommet s2)
 {
 
@@ -272,6 +272,101 @@ size_t sommets_adjacents(graphe const *g, sommet s, sommet sa[])
     return nb_adjacents;
 }
 
-void dijkstra(graphe const *g, sommet s, double const *poids_arete, double *distance_sommet)
+void dijkstra(graphe const *g, sommet source, double const *poids_arete, double *distance_sommet)
 {
+    size_t n = ordre(g);
+
+    // Tableau des sommets déjà traités (visités)
+    bool *visite = calloc(n, sizeof(bool));
+
+    // Initialisation : toutes les distances à l'infini, sauf la source à 0
+    for (size_t i = 0; i < n; i++)
+    {
+        distance_sommet[i] = 1.0 / 0.0; // +infini
+    }
+    distance_sommet[source] = 0.0;
+
+    for (size_t etape = 0; etape < n; etape++)
+    {
+        // 1. Trouver le sommet non visité avec la plus petite distance connue
+        sommet u = UNKNOWN_INDEX;
+
+        for (size_t i = 0; i < n; i++)
+        {
+            if (!visite[i] && (u == UNKNOWN_INDEX || distance_sommet[i] < distance_sommet[u]))
+            {
+                u = i;
+            }
+        }
+
+        // Si tous les sommets restants sont inaccessibles, on arrête
+        if (u == UNKNOWN_INDEX || distance_sommet[u] == 1.0 / 0.0)
+        {    
+            break;
+        }
+
+        visite[u] = true;
+
+        // 2. Relâcher les voisins de u
+        sommet voisins[n];
+        size_t nb_voisins = sommets_adjacents(g, u, voisins);
+
+        for (size_t i = 0; i < nb_voisins; i++)
+        {
+            sommet v = voisins[i];
+            
+            if (visite[v])
+            {
+                continue;
+            }
+
+            // Récupère le poids du lien u-v via son index dans le tableau d'arêtes
+            size_t idx = index_arete(g, (arete){.s1 = u, .s2 = v});
+            double poids = poids_arete[idx];
+
+            double nouvelle_dist = distance_sommet[u] + poids;
+            
+            if (nouvelle_dist < distance_sommet[v])
+            {
+                distance_sommet[v] = nouvelle_dist;
+            }
+        }
+    }
+
+    free(visite);
+}
+
+void afficher_chemin(sommet *predecesseur, sommet source, sommet dest)
+{
+    if (predecesseur[dest] == UNKNOWN_INDEX && dest != source)
+    {
+        printf("Aucun chemin de %zu vers %zu\n", source, dest);
+        return;
+    }
+
+    // On remonte les prédécesseurs de dest jusqu'à src
+    // et on stocke le chemin à l'envers dans un tableau
+    sommet chemin[256];
+    int longueur = 0;
+
+    sommet courant = dest;
+
+    while (courant != UNKNOWN_INDEX)
+    {
+        chemin[longueur++] = courant;
+        courant = predecesseur[courant];
+    }
+
+    // On affiche à l'envers pour avoir src → dest
+    printf("Chemin : ");
+    for (int i = longueur - 1; i >= 0; i--)
+    {
+        printf("%zu", chemin[i]);
+        if (i > 0)
+        {
+            printf(" → ");
+        }
+    }
+
+    printf("\n");
 }
