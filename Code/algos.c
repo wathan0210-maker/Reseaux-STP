@@ -9,6 +9,7 @@
 size_t degre(graphe const *g, sommet s)
 {
     sommet sa[1024];
+    
     return sommets_adjacents(g, s, sa);
 }
 
@@ -36,6 +37,7 @@ void afficher(graphe const *g)
 {
     printf("> ordre = %zu\n", ordre(g));
     printf("> nb_aretes = %zu", nb_aretes(g));
+    
     for(size_t i = 0; i < nb_aretes(g); i++)
     {
         
@@ -73,6 +75,7 @@ void visite_composante_connexe(graphe const *g, sommet s, bool *visite)
     sommet voisin[64];
     
     size_t nb = sommets_adjacents(g, s, voisin);
+    
     for(size_t i = 0; i < nb; i++)
     {
         if(!visite[voisin[i]])
@@ -87,6 +90,7 @@ uint32_t nb_composantes_connexes(graphe const *g)
 {
     bool *tab = malloc(sizeof(bool)* ordre(g));
     int compteur = 0;
+    
     for(sommet s = 0; s < ordre(g); s++)
     {
         tab[s] = false;
@@ -100,7 +104,9 @@ uint32_t nb_composantes_connexes(graphe const *g)
             compteur++;
         }   
     }
+    
     free(tab);
+    
     return compteur;    
 }
 
@@ -113,9 +119,13 @@ bool sont_connectes(graphe const *g, sommet s1, sommet s2)
     {
         visite[s] = false;
     }
+    
     visite_composante_connexe(g, s1, visite);
+    
     bool res = visite[s2];
+    
     free(visite);
+    
     return res;
 }
 
@@ -132,7 +142,6 @@ void coloriage_glouton(graphe const *g, uint8_t *couleur_sommet)
     {
         sommet sa[64];
         size_t nbsadjacent = sommets_adjacents(g, s, sa);
-
             
         bool couleur_dispo[couleur_max + 1];
 
@@ -150,6 +159,7 @@ void coloriage_glouton(graphe const *g, uint8_t *couleur_sommet)
         }
         
         uint8_t c = 0;
+        
         while(c < couleur_max + 1)
         {
             if(couleur_dispo[c])

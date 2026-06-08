@@ -66,13 +66,13 @@ int lire_equipements(FILE *f, size_t nb_eq, equipement **eq, graphe *g)
 {
     *eq = malloc(nb_eq * sizeof(equipement));
     
-    if (!*eq){return 0};
+    if (!*eq){return 0;}
     
     char ligne[256];
     
     for (size_t i = 0; i < nb_eq; i++)
     {
-        if (!fgets(ligne, sizeof(ligne), f)){break};
+        if (!fgets(ligne, sizeof(ligne), f)){break;}
         
         ligne[strcspn(ligne, "\n")] = '\0';
         
@@ -84,7 +84,8 @@ int lire_equipements(FILE *f, size_t nb_eq, equipement **eq, graphe *g)
 
 void lire_lien(const char *ligne, graphe *g)
 {
-    size_t s1, s2;
+    size_t s1;
+    size_t s2;
     
     double poids;
     
@@ -101,7 +102,7 @@ void lire_liens(FILE *f, size_t nb_liens, graphe *g)
     
     for (size_t i = 0; i < nb_liens; i++)
     {
-        if (!fgets(ligne, sizeof(ligne), f)){break};
+        if (!fgets(ligne, sizeof(ligne), f)){break;}
         
         ligne[strcspn(ligne, "\n")] = '\0';
         
@@ -115,7 +116,8 @@ size_t lire_fichier(const char *chemin, equipement **eq, graphe *g) {
     
     if (!f) {perror("fopen"); return 0;}
     
-    size_t nb_eq = 0, nb_liens = 0;
+    size_t nb_eq = 0;
+    size_t nb_liens = 0;
     
     lire_entete(f, &nb_eq, &nb_liens);
     
