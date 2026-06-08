@@ -145,7 +145,7 @@ null
 
 ```bash
 # Lancer avec un fichier de configuration
-./sae ...........
+.\reseau.exe ..\Configs\[nom config].txt
 ```
 
 ## Auteurs
