@@ -138,7 +138,7 @@ null
 ## Compilation
 
 ```bash
-gcc -Wall -Wextra -o .............
+ gcc -Wall -Wextra -o reseau.exe main.c lecture_fichier.c graphe.c type.c -lm
 ```
 
 ## Utilisation
