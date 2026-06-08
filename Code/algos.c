@@ -161,7 +161,7 @@ void coloriage_glouton(graphe const *g, uint8_t *couleur_sommet)
 
         if(c == couleur_max + 1)
         {
-            couleur_max++
+            couleur_max++;
         }
         couleur_sommet[s] = c;
     }
