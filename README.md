@@ -106,17 +106,22 @@ Définition des types et structures représentant les équipements du réseau :
 |---|---|
 | `adresse_mac` | 6 octets (`uint8_t[6]`) |
 | `adresse_ipv4` | 4 octets (`uint8_t[4]`) |
+| `equipement` | type (TYPE_HOTE ou TYPE_COMMUTATEUR), union de hote et commutateur |
 | `hote` | adresse MAC + adresse IP |
 | `commutateur` | adresse MAC, nombre de ports, priorité, table de commutation |
-| `equipement` | type (TYPE_HOTE ou TYPE_COMMUTATEUR), union de hote et commutateur |
-| `reseau` | tableau d'équipements + tableau de liens (graphe étiqueté) |
-| `lien` | 2 equipements + 1 poids (`double`) |
+| `table_commutation` | nb max d'entrées la table peut avoir |
+| `reseau_local` | nom (max 64 caracteres) + nombre d'equipements + tableau d'equipement (avec max d'equipements) |
+| `graphe` | ordre +  nb_aretes + aretes_capacite + tableau dynamique d'arêtes |
+| `arrete` | 2 equipements + 1 poids (`double`) |
 
 - Adresse MAC en hexadécimal
 - Adresse IP en notation décimale pointée
+- Equipement (hote OU commutateur)
+- Table de commutation (int)
 - Table de commutation -> liste de struct `adresse_mac` avec le numéro de port
-- Réseau complet (sous forme de graphe)
-- Liens ( = arêtes) 
+- Réseau local (char nom[64 + int nb_eq])
+- Graphe (repris des TPs de Math)
+- Arrete (repris des TPs de Math)
 
 ### Étape 2 - Fichier de configuration [En cours... Nathan WEISS]
 
