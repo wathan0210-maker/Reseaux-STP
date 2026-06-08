@@ -17,7 +17,7 @@ git config --global user.name "[Prenom] [Nom]"
 git config --global user.email "[login]@unistra.fr"
 ```
 
-3] Côner le dépôt "SAE 23 - Réseaux"  sur sa machine locale :
+3] Clôner le dépôt "SAE 23 - Réseaux" sur sa machine locale :
 
 ```sh
 git clone https://git.unistra.fr/nathan.weiss/sae-23-reseaux.git
@@ -31,21 +31,22 @@ Si toutes les étapes ont été respectées, vous avez maintenant un dossier `sa
 
 Un fichier `.gitignore` sert à indiquer à Git quels fichiers ou dossiers il ne doit pas prendre en compte.
 
-Dans un projet Visual Studio, le dossier `.vs` contient des fichiers temporaires et des paramètres locaux qui ne doivent pas être envoyés sur GitHub.
+Dans un projet C, les fichiers compilés et les dossiers temporaires ne doivent pas être envoyés sur le dépôt.
 
 On crée donc un fichier `.gitignore` pour éviter les erreurs et garder le dépôt propre :
 
 ```sh
-echo .vs/ > .gitignore
-echo bin/ >> .gitignore
-echo built/ >> .gitignore
-echo obj/ >> .gitignore
-echo *.user >> .gitignore
+echo bin/ > .gitignore
+echo build/ >> .gitignore
+echo *.exe >> .gitignore
+echo *.o >> .gitignore
+echo *.d >> .gitignore
 ```
+
 On peut ensuite regarder le contenu du fichier `.gitignore` avec :
 
 ```sh
-type .gitignore
+cat .gitignore
 ```
 
 2] Ajouter tous les fichiers modifiés à la zone de préparation :
@@ -61,13 +62,13 @@ On peut vérifier les dossiers/fichiers modifiés/ajoutés avec :
 git status
 ```
 
-3] Crée un commit (une sauvegarde de son travail à un instant donné) : 
+3] Créer un commit (une sauvegarde de son travail à un instant donné) :
 
 ```sh
 git commit -m "nom_commit"
 ```
 
-`-m "nom_commit"` permet d’ajouter un message pour décrire ce qui a été modifié, il n'est pas obligatoire.
+`-m "nom_commit"` permet d'ajouter un message pour décrire ce qui a été modifié.
 
 4] Envoyer ses commits vers le dépôt distant pour le partager :
 
@@ -75,19 +76,20 @@ git commit -m "nom_commit"
 git push
 ```
 
-###  Comment mettre à jour son clône ?
+### Comment mettre à jour son clone ?
 
 ```sh
 cd sae-23-reseaux
 git pull origin main
 ```
 
-Il est important de mettre à jour son dépôt à chaque fois que l'on souhaite modifier un fichier dans celui-ci pour obtenir les mises à jours des autres commits.
+Il est important de mettre à jour son dépôt à chaque fois que l'on souhaite modifier un fichier dans celui-ci pour obtenir les mises à jour des autres commits.
+
+---
 
 # Projet SAE 23 - Réseaux
 
 > Simulation d'un réseau local en C : structures de données, commutation Ethernet et protocole STP.
----
 
 ## Objectifs
 
@@ -96,57 +98,121 @@ Il est important de mettre à jour son dépôt à chaque fois que l'on souhaite 
 - Simuler la commutation de trames Ethernet
 - Implémenter le protocole **Spanning Tree Protocol (STP)** par échange de BPDU
 
+---
+
 ## Étapes du projet
 
-### Étape 1 - Structures de données [En cours... Nathan WILHELM]
+### Étape 1 - Structures de données ✅ [Nathan WILHELM]
 
-Définition des types et structures représentant les équipements du réseau :
+Définition des types et structures représentant les équipements du réseau, dans `type.h` et `type.c`.
 
-| Type | Champs |
+#### Types et structures définis
+
+| Type | Fichier | Description |
+|---|---|---|
+| `adresse_mac` | `type.h` | 6 octets (`unsigned char[6]`) au format `XX:XX:XX:XX:XX:XX` |
+| `adresse_ipv4` | `type.h` | 4 octets (`unsigned char[4]`) au format `X.X.X.X` |
+| `hote` | `type.h` | Station : adresse MAC + adresse IP |
+| `entree_table` | `type.h` | Entrée de la table de commutation : adresse MAC + numéro de port + flag `valide` |
+| `table_commutation` | `type.h` | Tableau de 64 entrées max (`MAX_ENTREES_TABLE`) + compteur d'entrées |
+| `commutateur` | `type.h` | Switch : adresse MAC, nombre de ports, priorité STP, table de commutation |
+| `equipement` | `type.h` | Union typée : soit un `hote`, soit un `commutateur` (discriminé par `enum`) |
+| `reseau_local` | `type.h` | Nom (max 64 caractères) + tableau de 32 équipements max (`MAX_EQUIPEMENTS`) |
+
+#### Fonctions de création (dans `type.c`)
+
+| Fonction | Description |
 |---|---|
-| `adresse_mac` | 6 octets (`uint8_t[6]`) |
-| `adresse_ipv4` | 4 octets (`uint8_t[4]`) |
-| `equipement` | type (TYPE_HOTE ou TYPE_COMMUTATEUR), union de hote et commutateur |
-| `hote` | adresse MAC + adresse IP |
-| `commutateur` | adresse MAC, nombre de ports, priorité, table de commutation |
-| `table_commutation` | nb max d'entrées la table peut avoir |
-| `reseau_local` | nom (max 64 caracteres) + nombre d'equipements + tableau d'equipement (avec max d'equipements) |
-| `graphe` | ordre +  nb_aretes + aretes_capacite + tableau dynamique d'arêtes |
-| `arrete` | 2 equipements + 1 poids (`double`) |
+| `creer_hote(mac, ip)` | Crée un équipement de type `TYPE_HOTE` avec sa MAC et son IP |
+| `creer_commutateur(mac, nb_ports, priorite)` | Crée un équipement de type `TYPE_COMMUTATEUR`, table de commutation initialisée vide |
+| `creer_reseauLocal(nom)` | Crée un réseau local avec un nom, 0 équipements au départ |
 
-- Adresse MAC en hexadécimal
-- Adresse IP en notation décimale pointée
-- Equipement (hote OU commutateur)
-- Table de commutation (int)
-- Table de commutation -> liste de struct `adresse_mac` avec le numéro de port
-- Réseau local (char nom[64 + int nb_eq])
-- Graphe (repris des TPs de Math)
-- Arrete (repris des TPs de Math)
+#### Fonctions d'affichage (dans `type.c`)
 
-### Étape 2 - Fichier de configuration [En cours... Nathan WEISS]
+| Fonction | Exemple de sortie |
+|---|---|
+| `afficher_mac(mac)` | `01:45:23:A6:F7:AB` |
+| `afficher_ipv4(ip)` | `130.79.80.21` |
+| `afficher_table(t)` | Tableau formaté MAC → port, ou `(table vide)` |
+| `afficher_hote(h)` | `[STATION]` + MAC + IP |
+| `afficher_commutateur(c)` | `[COMMUTATEUR]` + MAC + ports + priorité + table |
+| `afficher_equipement(e)` | Appelle `afficher_hote` ou `afficher_commutateur` selon le type |
 
-null
+Le graphe (`graphe.h` / `graphe.c`) est repris des TPs de mathématiques : il stocke les sommets (équipements) et les arêtes (liens entre équipements) avec leur poids.
+
+---
+
+### Étape 2 - Fichier de configuration ✅ [Nathan WEISS]
+
+Chargement d'une architecture réseau depuis un fichier texte, dans `lecture_fichier.h` et `lecture_fichier.c`.
+
+#### Format du fichier de configuration
+
+```
+nb_equipements nb_liens
+2;MAC;nb_ports;priorite       ← commutateur (type 2)
+1;MAC;IP                      ← station (type 1)
+...
+s1;s2;poids                   ← lien entre équipement s1 et s2
+...
+```
+
+Les commutateurs sont toujours listés en premier, suivis des stations. Les indices `s1` et `s2` des liens correspondent aux positions (0-based) dans la liste des équipements. Le poids encode le débit : `100` = 10 Mb/s, `19` = 100 Mb/s, `4` = 1 Gb/s.
+
+Exemple (`Configs/config1.txt`) :
+
+```
+4 3
+2;01:45:23:a6:f7:ab;8;1024
+1;54:d6:a6:82:c5:23;130.79.80.21
+1;c8:69:72:5e:43:af;130.79.80.27
+1;77:ac:d6:82:12:23;130.79.80.42
+0;1;4
+0;2;19
+0;3;4
+```
+
+#### Fonctions implémentées
+
+| Fonction | Description |
+|---|---|
+| `parser_mac(chaine)` | Convertit `"AA:BB:CC:DD:EE:FF"` en `adresse_mac` |
+| `parser_ip(chaine)` | Convertit `"130.79.80.1"` en `adresse_ipv4` |
+| `lire_entete(f, nb_eq, nb_liens)` | Lit la première ligne et avance le curseur après le `\n` |
+| `lire_equipement(ligne, eq, g)` | Parse une ligne d'équipement et ajoute le sommet au graphe |
+| `lire_equipements(f, nb_eq, eq, g)` | Alloue le tableau et lit tous les équipements |
+| `lire_lien(ligne, g)` | Parse une ligne de lien et l'ajoute au graphe |
+| `lire_liens(f, nb_liens, g)` | Lit tous les liens |
+| `lire_fichier(chemin, eq, g)` | Point d'entrée : ouvre le fichier, orchestre les trois phases, retourne le nombre d'équipements |
+
+---
 
 ### Étape 3 - Commutation de trames Ethernet [En cours... Oscar MAGOULES]
 
-null
+---
 
 ### Étape 4 - Spanning Tree Protocol (STP)
 
-null
+---
 
 ## Compilation
 
 ```bash
- gcc -Wall -Wextra -o reseau.exe main.c lecture_fichier.c graphe.c type.c -lm
+# Compilation manuelle
+gcc -Wall -Wextra -o reseau.exe main.c lecture_fichier.c graphe.c type.c -lm
+
+# Avec le Makefile (depuis le dossier Code/, dans un terminal MSYS2 ou Linux)
+make
 ```
 
 ## Utilisation
 
 ```bash
-# Lancer avec un fichier de configuration
-.\reseau.exe ..\Configs\nom_config.txt
+# Lancer avec un fichier de configuration (depuis le dossier Code/)
+./bin/reseau ../Configs/nom_config.txt
 ```
+
+---
 
 ## Auteurs
 
