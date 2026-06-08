@@ -93,6 +93,71 @@ bool existe_arete(graphe const *g, arete a)
     return false;
 }
 
+size_t degre(graphe const *g, sommet s)
+{
+    sommet sa[1024];
+    
+    return sommets_adjacents(g, s, sa);
+}
+
+bool est_regulier(graphe const *g)
+{
+    if(ordre(g) <= 1)
+    {
+        return true;
+    }
+    
+    size_t degres_ref = degre(g, 0);
+    
+    for(size_t i = 1; i < ordre(g  ); i++)
+    {
+        if(degre(g, i) != degres_ref)
+        {
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+void visite_composante_connexe(graphe const *g, sommet s, bool *visite)
+{
+    visite[s] = true;
+
+    sommet voisin[64];
+    
+    size_t nb = sommets_adjacents(g, s, voisin);
+    for(size_t i = 0; i < nb; i++)
+    {
+        if(!visite[voisin[i]])
+        {
+            visite_composante_connexe(g, s, visite);
+        }
+    }
+    
+}
+
+
+bool sont_connectes(graphe const *g, sommet s1, sommet s2)
+{
+
+    bool *visite = malloc(sizeof(bool) * ordre(g));
+    
+    for(sommet s = 0; s < ordre(g); s++)
+    {
+        visite[s] = false;
+    }
+    
+    visite_composante_connexe(g, s1, visite);
+    
+    bool res = visite[s2];
+    
+    free(visite);
+    
+    return res;
+}
+
+
 bool ajouter_arete(graphe *g, arete a)
 {
     // l'arête a n'est ajoutée que si les conditions suivantes sont remplies :
@@ -205,4 +270,8 @@ size_t sommets_adjacents(graphe const *g, sommet s, sommet sa[])
     }
 
     return nb_adjacents;
+}
+
+void dijkstra(graphe const *g, sommet s, double const *poids_arete, double *distance_sommet)
+{
 }
