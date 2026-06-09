@@ -69,7 +69,7 @@ typedef struct {
    ============================================================ */
 
 /* Point d'entrée principal : lance le STP complet sur le réseau */
-void lancer_stp(equipement *eq, size_t nb_eq, graphe *g);
+int lancer_stp(equipement *eq, size_t nb_eq, graphe *g, contexte_stp **out_ctx);
 
 /* Affichage du résultat STP */
 void afficher_stp(contexte_stp *ctx, size_t nb_switch, equipement *eq);

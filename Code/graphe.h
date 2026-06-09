@@ -52,3 +52,6 @@ size_t index_arete(graphe const *g, arete a);
 size_t sommets_adjacents(graphe const *g, sommet s, sommet sa[]);
 
 void dijkstra(graphe const *g, sommet source, double const *poids_arete, double *distance_sommet);
+/* Fonctions manquantes dans la déclaration originale */
+double poids_arete(graphe const *g, arete a);
+bool   set_poids_arete(graphe *g, arete a, double poids);

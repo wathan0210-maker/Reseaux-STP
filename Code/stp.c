@@ -347,13 +347,13 @@ void afficher_stp(contexte_stp *ctx, size_t nb_sw, equipement *eq)
    POINT D'ENTRÉE
    ============================================================ */
 
-void lancer_stp(equipement *eq, size_t nb_eq, graphe *g)
+int lancer_stp(equipement *eq, size_t nb_eq, graphe *g, contexte_stp **out_ctx)
 {
     printf("========== LANCEMENT DU PROTOCOLE STP ==========\n\n");
 
     contexte_stp *ctx = NULL;
     int nb_sw = init_contextes(&ctx, eq, nb_eq, g);
-    if (nb_sw == 0) { printf("Aucun commutateur.\n"); return; }
+    if (nb_sw == 0) { printf("Aucun commutateur.\n"); return 0; }
 
     phase1_election_racine(ctx, nb_sw, eq, g);
     printf("\n");
@@ -361,7 +361,6 @@ void lancer_stp(equipement *eq, size_t nb_eq, graphe *g)
     printf("\n");
     phase3_designer_ports(ctx, nb_sw, eq);
 
-    afficher_stp(ctx, (size_t)nb_sw, eq);
-
-    free(ctx);
+    *out_ctx = ctx;
+    return nb_sw;
 }
