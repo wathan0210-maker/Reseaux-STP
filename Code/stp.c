@@ -8,12 +8,20 @@
    UTILITAIRES
    ============================================================ */
 
+
+   // permet de designer le switch qui sera racine parmis les switchs ayant la meme priorité
+   // l'adresse MAC la plus petite l'emporte alors
+
 static int comparer_mac(const adresse_mac *a, const adresse_mac *b)
 {
     return memcmp(a->octets, b->octets, 6);
 }
 
-/* Trouve le contexte STP dont l'index_eq == s */
+    //  Chaque switch possède une structure contexte_stp contenant toutes les informations STP le concernant.
+ 
+    //Retourne :
+    //  - un pointeur vers le contexte trouvé
+    //  - NULL si aucun contexte ne correspond
 static contexte_stp *ctx_par_sommet(contexte_stp *ctx, int nb, sommet s)
 {
     for (int i = 0; i < nb; i++)
@@ -25,6 +33,12 @@ static contexte_stp *ctx_par_sommet(contexte_stp *ctx, int nb, sommet s)
    INITIALISATION
    Un contexte par commutateur. Chacun se croit racine au départ.
    ============================================================ */
+
+   /* * Au démarrage, chaque switch :
+ *   - se considère comme racine
+ *   - connaît uniquement ses voisins
+ *   - ne connaît aucun chemin vers une autre racine
+ * */
 
 static int init_contextes(contexte_stp **out, equipement *eq,
                            size_t nb_eq, graphe *g)
@@ -48,6 +62,7 @@ static int init_contextes(contexte_stp **out, equipement *eq,
         c->cout_vers_racine = 999999; /* sera mis à jour en phase 2 */
         c->port_racine      = (sommet)-1;       /* inconnu */
 
+        // Récupération des voisins
         sommet voisins[MAX_PORTS];
         size_t nb_v = sommets_adjacents(g, (sommet)i, voisins);
         c->nb_ports = (int)nb_v;
@@ -78,12 +93,13 @@ static void phase1_envoyer(contexte_stp *ctx, int nb_sw,
                             sommet port_exclus,
                             bool visited[])
 {
+    /* Construction du BPDU contenant l'information racine */
     bpdu_racine bpdu;
     bpdu.mac_racine    = emetteur->mac_racine;
     bpdu.prio_racine   = emetteur->prio_racine;
     bpdu.mac_emetteur  = eq[emetteur->index_eq].com.mac;
     bpdu.prio_emetteur = eq[emetteur->index_eq].com.priorite;
-
+    /* Envoi vers tous les voisins */
     for (int p = 0; p < emetteur->nb_ports; p++)
     {
         sommet v = emetteur->ports[p].voisin;

@@ -4,10 +4,9 @@
 
 /* ============================================================
    CRÉATION
-   Remplit tous les champs conformément au format réel (PDF).
    Préambule et SFD sont initialisés automatiquement.
    Bourrage calculé automatiquement (données vides par défaut).
-   FCS simulé à 0 (pas de CRC réel demandé).
+   FCS simulé à 0.
    ============================================================ */
 
 trame_ethernet creer_trame(adresse_mac src, adresse_mac dest)
