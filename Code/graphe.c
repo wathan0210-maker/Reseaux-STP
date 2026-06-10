@@ -209,6 +209,7 @@ void dijkstra(graphe const *g, sommet source,
 
         visite[u] = true;
 
+        
         /* relâcher les voisins de u : mettre à jour leur distance si on trouve mieux */
         sommet voisins[n];
         size_t nb_voisins = sommets_adjacents(g, u, voisins);
