@@ -8,20 +8,12 @@
    UTILITAIRES
    ============================================================ */
 
-
-   // permet de designer le switch qui sera racine parmis les switchs ayant la meme priorité
-   // l'adresse MAC la plus petite l'emporte alors
-
 static int comparer_mac(const adresse_mac *a, const adresse_mac *b)
 {
     return memcmp(a->octets, b->octets, 6);
 }
 
-    //  Chaque switch possède une structure contexte_stp contenant toutes les informations STP le concernant.
- 
-    //Retourne :
-    //  - un pointeur vers le contexte trouvé
-    //  - NULL si aucun contexte ne correspond
+/* Trouve le contexte STP dont l'index_eq == s */
 static contexte_stp *ctx_par_sommet(contexte_stp *ctx, int nb, sommet s)
 {
     for (int i = 0; i < nb; i++)
@@ -33,12 +25,6 @@ static contexte_stp *ctx_par_sommet(contexte_stp *ctx, int nb, sommet s)
    INITIALISATION
    Un contexte par commutateur. Chacun se croit racine au départ.
    ============================================================ */
-
-   /* * Au démarrage, chaque switch :
- *   - se considère comme racine
- *   - connaît uniquement ses voisins
- *   - ne connaît aucun chemin vers une autre racine
- * */
 
 static int init_contextes(contexte_stp **out, equipement *eq,
                            size_t nb_eq, graphe *g)
@@ -62,7 +48,6 @@ static int init_contextes(contexte_stp **out, equipement *eq,
         c->cout_vers_racine = 999999; /* sera mis à jour en phase 2 */
         c->port_racine      = (sommet)-1;       /* inconnu */
 
-        // Récupération des voisins
         sommet voisins[MAX_PORTS];
         size_t nb_v = sommets_adjacents(g, (sommet)i, voisins);
         c->nb_ports = (int)nb_v;
@@ -93,13 +78,12 @@ static void phase1_envoyer(contexte_stp *ctx, int nb_sw,
                             sommet port_exclus,
                             bool visited[])
 {
-    /* Construction du BPDU contenant l'information racine */
     bpdu_racine bpdu;
     bpdu.mac_racine    = emetteur->mac_racine;
     bpdu.prio_racine   = emetteur->prio_racine;
     bpdu.mac_emetteur  = eq[emetteur->index_eq].com.mac;
     bpdu.prio_emetteur = eq[emetteur->index_eq].com.priorite;
-    /* Envoi vers tous les voisins */
+
     for (int p = 0; p < emetteur->nb_ports; p++)
     {
         sommet v = emetteur->ports[p].voisin;
@@ -212,10 +196,14 @@ static void phase2_recevoir(contexte_stp *ctx, int nb_sw,
     double poids = poids_arete(g, a);
     int cout_total = bpdu.cout_vers_racine + (int)poids;
 
+    /* Comparaison BPDU selon le PDF : R puis C puis T (Transmitting ID) */
+    int cmp_racine = comparer_mac(&bpdu.mac_racine, &recepteur->mac_racine);
     bool meilleur =
-        comparer_mac(&bpdu.mac_racine, &recepteur->mac_racine) < 0 ||
-        (comparer_mac(&bpdu.mac_racine, &recepteur->mac_racine) == 0 &&
-         cout_total < recepteur->cout_vers_racine);
+        cmp_racine < 0 ||
+        (cmp_racine == 0 && cout_total < recepteur->cout_vers_racine) ||
+        (cmp_racine == 0 && cout_total == recepteur->cout_vers_racine &&
+         comparer_mac(&bpdu.mac_emetteur,
+                      &eq[recepteur->index_eq].com.mac) < 0);
 
     if (meilleur)
     {
@@ -291,12 +279,15 @@ static void phase3_designer_ports(contexte_stp *ctx, int nb_sw,
             contexte_stp *autre = ctx_par_sommet(ctx, nb_sw, v);
             if (!autre) continue;
 
+            /* Règle du PDF : R puis C puis T (Transmitting ID = MAC du switch) */
             bool je_gagne;
-            if (ctx[i].cout_vers_racine != autre->cout_vers_racine)
+            int cmp_r = comparer_mac(&ctx[i].mac_racine, &autre->mac_racine);
+            if (cmp_r != 0)
+                je_gagne = cmp_r < 0;
+            else if (ctx[i].cout_vers_racine != autre->cout_vers_racine)
                 je_gagne = ctx[i].cout_vers_racine < autre->cout_vers_racine;
-            else if (ctx[i].prio_racine != autre->prio_racine)
-                je_gagne = ctx[i].prio_racine < autre->prio_racine;
             else
+                /* T = Transmitting ID = MAC du switch lui-même */
                 je_gagne = comparer_mac(&eq[ctx[i].index_eq].com.mac,
                                         &eq[autre->index_eq].com.mac) < 0;
 
