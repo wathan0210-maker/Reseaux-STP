@@ -197,19 +197,79 @@ Exemple (`Configs/config1.txt`) :
 
 ## Compilation
 
-```bash
-# Compilation manuelle
-gcc -Wall -Wextra -o reseau.exe main.c lecture_fichier.c graphe.c type.c -lm
+Depuis le dossier `Code/`, dans un terminal MSYS2 (Windows) ou bash (Linux) :
 
-# Avec le Makefile (depuis le dossier Code/, dans un terminal MSYS2 ou Linux)
+```bash
 make
 ```
 
-## Utilisation
+L'exécutable est généré dans `bin/reseau`.
+
+Pour recompiler from scratch :
 
 ```bash
-# Lancer avec un fichier de configuration (depuis le dossier Code/)
-./bin/reseau ../Configs/nom_config.txt
+make clean && make
+```
+
+---
+
+## Utilisation
+
+Le programme fonctionne en mode interactif. Lancer depuis le dossier `Code/` :
+
+```bash
+./bin/reseau
+```
+
+Une fois lancé, les commandes disponibles sont :
+
+| Commande | Description |
+|---|---|
+| `charger <fichier>` | Charge un réseau depuis un fichier de configuration |
+| `afficher_equipements` | Affiche tous les équipements du réseau chargé |
+| `afficher_table <index>` | Affiche la table de commutation du commutateur à l'index donné |
+| `afficher_graphe` | Affiche les liens et poids du graphe |
+| `aide` | Affiche la liste des commandes |
+| `quitter` | Quitte le programme |
+
+Exemple de session :
+
+```
+=== Simulateur de reseau local ===
+Tapez 'aide' pour la liste des commandes.
+
+> charger ../Configs/config1.txt
+Reseau charge : 4 equipement(s), 3 lien(s).
+
+> afficher_equipements
+[0]   [COMMUTATEUR]
+  MAC      : 01:45:23:A6:F7:AB
+  Ports    : 8
+  Priorite : 1024
+  Table de commutation (0 entree(s)) :
+  +--------------------------+--------+
+  | (table vide)             |        |
+  +--------------------------+--------+
+
+[1]   [STATION]
+  MAC : 54:D6:A6:82:C5:23
+  IP  : 130.79.80.21
+...
+
+> afficher_table 0
+Table de commutation du commutateur 0 :
+  +--------------------------+--------+
+  | (table vide)             |        |
+  +--------------------------+--------+
+
+> afficher_graphe
+Graphe : 4 sommet(s), 3 arete(s)
+  0 -- 1  (poids 4)
+  0 -- 2  (poids 19)
+  0 -- 3  (poids 4)
+
+> quitter
+Au revoir.
 ```
 
 ---
