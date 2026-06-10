@@ -75,46 +75,6 @@ size_t degre(graphe const *g, sommet s)
     return sommets_adjacents(g, s, sa);
 }
 
-/* Retourne true si tous les sommets ont le même degré */
-bool est_regulier(graphe const *g)
-{
-    if (ordre(g) <= 1) return true; // 0 ou 1 sommet = régulier par définition
-
-    size_t degre_ref = degre(g, 0); // on prend le degré du premier sommet comme référence
-
-    for (size_t i = 1; i < ordre(g); i++)
-        if (degre(g, i) != degre_ref) return false;
-
-    return true;
-}
-
-/* Parcours en profondeur (DFS) depuis s :
-   marque tous les sommets atteignables dans le tableau visite[] */
-void visite_composante_connexe(graphe const *g, sommet s, bool *visite)
-{
-    visite[s] = true;
-
-    sommet voisin[64];
-    size_t nb = sommets_adjacents(g, s, voisin);
-
-    for (size_t i = 0; i < nb; i++)
-        if (!visite[voisin[i]])
-            visite_composante_connexe(g, voisin[i], visite); // on descend chez le voisin
-}
-
-/* Retourne true si s1 et s2 appartiennent à la même composante connexe */
-bool sont_connectes(graphe const *g, sommet s1, sommet s2)
-{
-    bool *visite = malloc(sizeof(bool) * ordre(g));
-    for (sommet s = 0; s < ordre(g); s++) visite[s] = false;
-
-    visite_composante_connexe(g, s1, visite); // parcours depuis s1
-
-    bool res = visite[s2]; // s2 est-il accessible depuis s1 ?
-    free(visite);
-    return res;
-}
-
 /* Ajoute une arête si :
    - les deux sommets existent et sont distincts
    - l'arête n'existe pas déjà
@@ -182,54 +142,6 @@ size_t sommets_adjacents(graphe const *g, sommet s, sommet sa[])
     return nb;
 }
 
-/* Algorithme de Dijkstra : calcule la distance minimale depuis source
-   vers tous les autres sommets du graphe.
-   poids_arete : tableau des poids indexé par index d'arête
-   distance_sommet : tableau résultat (initialisé à +infini sauf source=0) */
-void dijkstra(graphe const *g, sommet source,
-              double const *poids_arete, double *distance_sommet)
-{
-    size_t n = ordre(g);
-    bool  *visite = calloc(n, sizeof(bool)); // false = non encore traité
-
-    /* initialisation : toutes les distances à +infini sauf la source */
-    for (size_t i = 0; i < n; i++)
-        distance_sommet[i] = 1.0 / 0.0; // +infini
-    distance_sommet[source] = 0.0;
-
-    for (size_t etape = 0; etape < n; etape++) {
-        /* trouver le sommet non visité le plus proche */
-        sommet u = UNKNOWN_INDEX;
-        for (size_t i = 0; i < n; i++)
-            if (!visite[i] && (u == UNKNOWN_INDEX || distance_sommet[i] < distance_sommet[u]))
-                u = i;
-
-        if (u == UNKNOWN_INDEX || distance_sommet[u] == 1.0 / 0.0)
-            break; // tous les sommets restants sont inaccessibles
-
-        visite[u] = true;
-
-        
-        /* relâcher les voisins de u : mettre à jour leur distance si on trouve mieux */
-        sommet voisins[n];
-        size_t nb_voisins = sommets_adjacents(g, u, voisins);
-
-        for (size_t i = 0; i < nb_voisins; i++) {
-            sommet v = voisins[i];
-            if (visite[v]) continue; // déjà traité
-
-            size_t idx     = index_arete(g, (arete){.s1 = u, .s2 = v});
-            double poids   = poids_arete[idx];
-            double new_dist = distance_sommet[u] + poids;
-
-            if (new_dist < distance_sommet[v])
-                distance_sommet[v] = new_dist; // on a trouvé un chemin plus court
-        }
-    }
-    free(visite);
-}
-
-/* Affiche le chemin de source à dest en remontant le tableau des prédécesseurs */
 void afficher_chemin(sommet *predecesseur, sommet source, sommet dest)
 {
     if (predecesseur[dest] == UNKNOWN_INDEX && dest != source) {
