@@ -94,14 +94,12 @@ void lire_lien(const char *ligne, graphe *g)
 
 /* Lit toutes les lignes de liens */
 void lire_liens(FILE *f, size_t nb_liens, graphe *g)
-{
-    char ligne[256];
-    for (size_t i = 0; i < nb_liens; i++) {
-        if (!fgets(ligne, sizeof(ligne), f)) break;
-        ligne[strcspn(ligne, "\n")] = '\0';
-        lire_lien(ligne, g);
-    }
-}
+
+
+
+
+
+
 
 /* Fonction principale de chargement :
    ouvre le fichier, lit l'en-tête, les équipements, les liens.
