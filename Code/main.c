@@ -14,15 +14,18 @@ static int        reseau_charge = 0;
 
 /* --- Utilitaires ----------------------------------------- */
 
-int verifier_charge(void) {
-    if (!reseau_charge) {
+int verifier_charge(void)
+{
+    if (!reseau_charge)
+    {
         printf("Aucun reseau charge. Utilisez : charger <fichier>\n");
         return 0;
     }
     return 1;
 }
 
-int tokeniser(char *ligne, char *tokens[], int max) {
+int tokeniser(char *ligne, char *tokens[], int max)
+{
     int n = 0;
     char *tok = strtok(ligne, " \t\n");
     while (tok && n < max) {
@@ -34,13 +37,16 @@ int tokeniser(char *ligne, char *tokens[], int max) {
 
 /* --- Commandes -------------------------------------------- */
 
-void cmd_charger(int argc, char *argv[]) {
-    if (argc < 1) {
+void cmd_charger(int argc, char *argv[])
+{
+    if (argc < 1)
+    {
         printf("Usage : charger <fichier.cfg>\n");
         return;
     }
 
-    if (reseau_charge) {
+    if (reseau_charge)
+    {
         free(eq);
         deinit_graphe(&g);
     }
@@ -49,7 +55,8 @@ void cmd_charger(int argc, char *argv[]) {
     eq    = NULL;
     nb_eq = lire_fichier(argv[0], &eq, &g);
 
-    if (nb_eq == 0) {
+    if (nb_eq == 0)
+    {
         printf("Erreur : fichier vide ou introuvable.\n");
         reseau_charge = 0;
         return;
@@ -60,16 +67,19 @@ void cmd_charger(int argc, char *argv[]) {
            (unsigned)nb_eq, (unsigned)g.nb_aretes);
 }
 
-void cmd_afficher_equipements(void) {
+void cmd_afficher_equipements(void)
+{
     if (!verifier_charge()) return;
-    for (size_t i = 0; i < nb_eq; i++) {
+    for (size_t i = 0; i < nb_eq; i++)
+    {
         printf("[%u] ", (unsigned)i);
         afficher_equipement(&eq[i]);
         printf("\n");
     }
 }
 
-void cmd_afficher_table(int argc, char *argv[]) {
+void cmd_afficher_table(int argc, char *argv[])
+{
     if (!verifier_charge()) return;
     if (argc < 1) {
         printf("Usage : afficher_table <index>\n");
@@ -117,8 +127,8 @@ void boucle_interactive(void) {
     char  ligne[256];
     char *tokens[16];
 
-    printf("=== Simulateur de reseau local ===\n");
-    printf("Tapez 'aide' pour la liste des commandes.\n\n");
+    printf("====== Simulateur de reseau local ======\n");
+    printf("Tapez 'aide' pour la liste des commandes\n\n");
 
     while (1) {
         printf("> ");
@@ -147,11 +157,14 @@ void boucle_interactive(void) {
 /* --- Point d'entree --------------------------------------- */
 
 int main(void) {
+    
     boucle_interactive();
 
-    if (reseau_charge) {
+    if (reseau_charge)
+    {
         free(eq);
         deinit_graphe(&g);
     }
+
     return 0;
 }
