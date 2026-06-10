@@ -67,3 +67,7 @@ int lancer_stp(equipement *eq, size_t nb_eq, graphe *g, contexte_stp **out_ctx);
 
 /* Affiche le résultat STP : pour chaque switch, l'état de chaque port */
 void afficher_stp(contexte_stp *ctx, size_t nb_sw, equipement *eq);
+
+/* Affiche le détail des ports STP d'un équipement (commande 'etat <index>') */
+void afficher_etat_ports(contexte_stp *ctx, size_t nb_sw,
+                          equipement *eq, size_t idx_eq);

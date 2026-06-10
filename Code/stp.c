@@ -328,6 +328,7 @@ static void phase3_designer_ports(contexte_stp *ctx, int nb_sw, equipement *eq)
    AFFICHAGE DU RÉSULTAT STP
    ============================================================ */
 
+/* Affiche le résultat STP résumé : pour chaque switch, ses ports numérotés */
 void afficher_stp(contexte_stp *ctx, size_t nb_sw, equipement *eq)
 {
     printf("\n========== RESULTAT STP ==========\n");
@@ -335,34 +336,71 @@ void afficher_stp(contexte_stp *ctx, size_t nb_sw, equipement *eq)
         adresse_mac *mac_sw  = &eq[ctx[i].index_eq].com.mac;
         bool est_racine = comparer_mac(mac_sw, &ctx[i].mac_racine) == 0;
 
-        printf("\nSwitch ");
+        printf("\nSwitch [%zu] ", ctx[i].index_eq);
         afficher_mac(*mac_sw);
-        if (est_racine) printf(" [RACINE]"); // la racine est signalée explicitement
+        if (est_racine) printf(" [RACINE]");
         printf("\n  Racine : ");
         afficher_mac(ctx[i].mac_racine);
         printf("  cout=%d\n", ctx[i].cout_vers_racine);
 
-        printf("  +---------------------------+-----------+\n");
-        printf("  | Voisin                    | Etat port |\n");
-        printf("  +---------------------------+-----------+\n");
-
+        /* affiche le numéro de port et le voisin connecté
+           pour voir l'état (D/R/B) : commande 'etat <index>' */
+        printf("  +--------+---------------------------+\n");
+        printf("  |  Port  | Voisin (MAC)              |\n");
+        printf("  +--------+---------------------------+\n");
         for (int p = 0; p < ctx[i].nb_ports; p++) {
             sommet v = ctx[i].ports[p].voisin;
-            printf("  | ");
+            printf("  |   %2d   | ", p);
             if (eq[v].type == TYPE_COMMUTATEUR) afficher_mac(eq[v].com.mac);
             else                                afficher_mac(eq[v].ht.mac);
-
-            const char *label;
-            switch (ctx[i].ports[p].etat) {
-                case PORT_DESIGNE: label = "D (designe)"; break;
-                case PORT_RACINE:  label = "R (racine) "; break;
-                case PORT_BLOQUE:  label = "B (bloque) "; break;
-                default:           label = "? (inconnu)"; break;
-            }
-            printf(" | %s |\n", label);
+            printf(" |\n");
         }
-        printf("  +---------------------------+-----------+\n");
+        printf("  +--------+---------------------------+\n");
     }
+    printf("\n(utilisez 'etat <index>' pour le detail d'un equipement)\n");
+}
+
+/* Affiche le détail des ports STP d'un switch donné par son index dans equipements[].
+   Utilisé par la commande interactive 'etat <index>' */
+void afficher_etat_ports(contexte_stp *ctx, size_t nb_sw,
+                          equipement *eq, size_t idx_eq)
+{
+    /* trouver le contexte STP de ce switch */
+    contexte_stp *c = NULL;
+    for (size_t i = 0; i < nb_sw; i++)
+        if (ctx[i].index_eq == (sommet)idx_eq) { c = &ctx[i]; break; }
+
+    if (!c) {
+        printf("L'equipement %zu n'est pas un switch ou n'a pas de contexte STP.\n", idx_eq);
+        return;
+    }
+
+    adresse_mac *mac_sw = &eq[idx_eq].com.mac;
+    bool est_racine = comparer_mac(mac_sw, &c->mac_racine) == 0;
+
+    printf("\n=== Etat des ports du switch [%zu] ", idx_eq);
+    afficher_mac(*mac_sw);
+    if (est_racine) printf(" [RACINE]");
+    printf(" ===\n");
+    printf("  Racine connue : ");
+    afficher_mac(c->mac_racine);
+    printf("  (cout %d)\n\n", c->cout_vers_racine);
+
+    printf("  +--------+--------+\n");
+    printf("  |  Port  |  Etat  |\n");
+    printf("  +--------+--------+\n");
+
+    for (int p = 0; p < c->nb_ports; p++) {
+        const char *label;
+        switch (c->ports[p].etat) {
+            case PORT_DESIGNE: label = "D (designe)"; break;
+            case PORT_RACINE:  label = "R (racine) "; break;
+            case PORT_BLOQUE:  label = "B (bloque) "; break;
+            default:           label = "? (inconnu)"; break;
+        }
+        printf("  |   %2d   | %s |\n", p, label);
+    }
+    printf("  +--------+--------+\n");
 }
 
 /* ============================================================
