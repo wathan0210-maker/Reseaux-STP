@@ -27,29 +27,16 @@ static int           stp_lance = 0;   // 0 = STP pas encore exécuté, 1 = STP t
 
 /* --- Utilitaires ----------------------------------------- */
 
-/* Vérifie qu'un réseau est chargé avant d'exécuter une commande.
-   Affiche un message d'erreur et retourne 0 si ce n'est pas le cas */
 int verifier_charge(void)
 {
-    if (!reseau_charge) {
+    if (!reseau_charge)
+    {
         printf("Aucun reseau charge. Utilisez : charger <fichier>\n");
         return 0;
     }
     return 1;
 }
 
-/* Vérifie que le STP a été lancé avant d'envoyer une trame */
-int verifier_stp(void)
-{
-    if (!stp_lance) {
-        printf("STP non lance. Utilisez : stp\n");
-        return 0;
-    }
-    return 1;
-}
-
-/* Découpe la ligne de commande en tokens séparés par des espaces/tabulations.
-   Retourne le nombre de tokens trouvés */
 int tokeniser(char *ligne, char *tokens[], int max)
 {
     int n = 0;
@@ -63,21 +50,26 @@ int tokeniser(char *ligne, char *tokens[], int max)
 
 /* --- Commandes ------------------------------------------- */
 
-/* Charge un réseau depuis un fichier de configuration.
-   Si un réseau était déjà chargé, il est libéré d'abord */
 void cmd_charger(int argc, char *argv[])
 {
-    if (argc < 1) { printf("Usage : charger <fichier.cfg>\n"); return; }
+    if (argc < 1)
+    {
+        printf("Usage : charger <fichier.cfg>\n");
+        return;
+    }
 
-    /* libérer l'ancien réseau si nécessaire */
-    if (reseau_charge)  { free(eq); deinit_graphe(&g); }
-    if (stp_lance)      { free(ctx_stp); ctx_stp = NULL; nb_sw = 0; stp_lance = 0; }
+    if (reseau_charge)
+    {
+        free(eq);
+        deinit_graphe(&g);
+    }
 
     g     = init_graphe();
     eq    = NULL;
     nb_eq = lire_fichier(argv[0], &eq, &g);
 
-    if (nb_eq == 0) {
+    if (nb_eq == 0)
+    {
         printf("Erreur : fichier vide ou introuvable.\n");
         reseau_charge = 0;
         return;
@@ -87,18 +79,17 @@ void cmd_charger(int argc, char *argv[])
            (unsigned)nb_eq, (unsigned)g.nb_aretes);
 }
 
-/* Affiche tous les équipements avec leur index (utile pour 'envoyer') */
 void cmd_afficher_equipements(void)
 {
     if (!verifier_charge()) return;
-    for (size_t i = 0; i < nb_eq; i++) {
-        printf("[%u] ", (unsigned)i); // l'index à utiliser dans les autres commandes
+    for (size_t i = 0; i < nb_eq; i++)
+    {
+        printf("[%u] ", (unsigned)i);
         afficher_equipement(&eq[i]);
         printf("\n");
     }
 }
 
-/* Affiche la table de commutation d'un switch donné par son index */
 void cmd_afficher_table(int argc, char *argv[])
 {
     if (!verifier_charge()) return;
@@ -228,8 +219,8 @@ void boucle_interactive(void)
     char  ligne[256];  // buffer pour la saisie
     char *tokens[16];  // tableau des mots de la commande
 
-    printf("=== Simulateur de reseau local ===\n");
-    printf("Tapez 'aide' pour la liste des commandes.\n\n");
+    printf("====== Simulateur de reseau local ======\n");
+    printf("Tapez 'aide' pour la liste des commandes\n\n");
 
     while (1) {
         printf("> ");
@@ -264,13 +255,15 @@ void boucle_interactive(void)
    POINT D'ENTRÉE
    ============================================================ */
 
-int main(void)
-{
+int main(void) {
+    
     boucle_interactive();
 
-    /* libération de la mémoire avant de quitter */
-    if (reseau_charge) { free(eq); deinit_graphe(&g); }
-    if (stp_lance)     { free(ctx_stp); }
+    if (reseau_charge)
+    {
+        free(eq);
+        deinit_graphe(&g);
+    }
 
     return 0;
 }
