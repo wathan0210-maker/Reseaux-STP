@@ -27,50 +27,31 @@ Si toutes les étapes ont été respectées, vous avez maintenant un dossier `sa
 
 ### Comment envoyer son travail ?
 
-1] Pour commencer, il faut créer un fichier `.gitignore`
+1] Le fichier `.gitignore` (à la racine du dépôt) indique à Git quels fichiers ignorer. Dans un projet C, les fichiers compilés et les dossiers temporaires ne doivent pas être envoyés :
 
-Un fichier `.gitignore` sert à indiquer à Git quels fichiers ou dossiers il ne doit pas prendre en compte.
-
-Dans un projet C, les fichiers compilés et les dossiers temporaires ne doivent pas être envoyés sur le dépôt.
-
-On crée donc un fichier `.gitignore` pour éviter les erreurs et garder le dépôt propre :
-
-```sh
-echo bin/ > .gitignore
-echo build/ >> .gitignore
-echo *.exe >> .gitignore
-echo *.o >> .gitignore
-echo *.d >> .gitignore
+```
+Code/bin/
+Code/build/
+Code/*.exe
+Code/reseau
+*.swp
 ```
 
-On peut ensuite regarder le contenu du fichier `.gitignore` avec :
-
-```sh
-cat .gitignore
-```
-
-2] Ajouter tous les fichiers modifiés à la zone de préparation :
+2] Ajouter les fichiers modifiés à la zone de préparation :
 
 ```sh
 cd sae-23-reseaux
 git add .
-```
-
-On peut vérifier les dossiers/fichiers modifiés/ajoutés avec :
-
-```sh
 git status
 ```
 
-3] Créer un commit (une sauvegarde de son travail à un instant donné) :
+3] Créer un commit :
 
 ```sh
 git commit -m "nom_commit"
 ```
 
-`-m "nom_commit"` permet d'ajouter un message pour décrire ce qui a été modifié.
-
-4] Envoyer ses commits vers le dépôt distant pour le partager :
+4] Envoyer ses commits vers le dépôt distant :
 
 ```sh
 git push
@@ -83,20 +64,35 @@ cd sae-23-reseaux
 git pull origin main
 ```
 
-Il est important de mettre à jour son dépôt à chaque fois que l'on souhaite modifier un fichier dans celui-ci pour obtenir les mises à jour des autres commits.
+Il est important de mettre à jour son dépôt avant de modifier un fichier pour obtenir les mises à jour des autres commits.
 
 ---
 
 # Projet SAE 23 - Réseaux
 
-> Simulation d'un réseau local en C : structures de données, commutation Ethernet et protocole STP.
+> Simulation d'un réseau local en C : structures de données, commutation de trames Ethernet et protocole Spanning Tree (STP).
 
 ## Objectifs
 
 - Modéliser un réseau local à l'aide d'un graphe étiqueté
 - Représenter les équipements réseau (stations, switchs) avec leurs propriétés
-- Simuler la commutation de trames Ethernet
+- Simuler la commutation de trames Ethernet avec apprentissage des tables
 - Implémenter le protocole **Spanning Tree Protocol (STP)** par échange de BPDU
+
+---
+
+## Architecture du code
+
+Le projet est découpé en six modules, chacun avec son header (`.h`) et son implémentation (`.c`).
+
+| Module | Rôle |
+|---|---|
+| `type` | Structures de base : adresses MAC/IP, hôte, commutateur, équipement, table de commutation |
+| `graphe` | Graphe non orienté pondéré (sommets = équipements, arêtes = liens) |
+| `lecture_fichier` | Chargement d'une architecture réseau depuis un fichier de configuration |
+| `trame` | Trame Ethernet, propagation et apprentissage des tables de commutation |
+| `stp` | Protocole Spanning Tree (élection racine, calcul des coûts, désignation des ports) |
+| `reseaux` | Programme principal : shell interactif qui dispatche les commandes |
 
 ---
 
@@ -106,37 +102,18 @@ Il est important de mettre à jour son dépôt à chaque fois que l'on souhaite 
 
 Définition des types et structures représentant les équipements du réseau, dans `type.h` et `type.c`.
 
-#### Types et structures définis
-
-| Type | Fichier | Description |
-|---|---|---|
-| `adresse_mac` | `type.h` | 6 octets (`unsigned char[6]`) au format `XX:XX:XX:XX:XX:XX` |
-| `adresse_ipv4` | `type.h` | 4 octets (`unsigned char[4]`) au format `X.X.X.X` |
-| `hote` | `type.h` | Station : adresse MAC + adresse IP |
-| `entree_table` | `type.h` | Entrée de la table de commutation : adresse MAC + numéro de port + flag `valide` |
-| `table_commutation` | `type.h` | Tableau de 64 entrées max (`MAX_ENTREES_TABLE`) + compteur d'entrées |
-| `commutateur` | `type.h` | Switch : adresse MAC, nombre de ports, priorité STP, table de commutation |
-| `equipement` | `type.h` | Union typée : soit un `hote`, soit un `commutateur` (discriminé par `enum`) |
-| `reseau_local` | `type.h` | Nom (max 64 caractères) + tableau de 32 équipements max (`MAX_EQUIPEMENTS`) |
-
-#### Fonctions de création (dans `type.c`)
-
-| Fonction | Description |
+| Type | Description |
 |---|---|
-| `creer_hote(mac, ip)` | Crée un équipement de type `TYPE_HOTE` avec sa MAC et son IP |
-| `creer_commutateur(mac, nb_ports, priorite)` | Crée un équipement de type `TYPE_COMMUTATEUR`, table de commutation initialisée vide |
-| `creer_reseauLocal(nom)` | Crée un réseau local avec un nom, 0 équipements au départ |
+| `adresse_mac` | 6 octets (`unsigned char[6]`) au format `XX:XX:XX:XX:XX:XX` |
+| `adresse_ipv4` | 4 octets (`unsigned char[4]`) au format `X.X.X.X` |
+| `hote` | Station : adresse MAC + adresse IP |
+| `entree_table` | Entrée de la table de commutation : adresse MAC + numéro de port + flag `valide` |
+| `table_commutation` | Tableau de 64 entrées max (`MAX_ENTREES_TABLE`) + compteur d'entrées |
+| `commutateur` | Switch : adresse MAC, nombre de ports, priorité STP, table de commutation |
+| `equipement` | Union typée : soit un `hote`, soit un `commutateur` (discriminé par `enum`) |
+| `reseau_local` | Nom (max 64 caractères) + tableau de 32 équipements max (`MAX_EQUIPEMENTS`) |
 
-#### Fonctions d'affichage (dans `type.c`)
-
-| Fonction | Exemple de sortie |
-|---|---|
-| `afficher_mac(mac)` | `01:45:23:A6:F7:AB` |
-| `afficher_ipv4(ip)` | `130.79.80.21` |
-| `afficher_table(t)` | Tableau formaté MAC → port, ou `(table vide)` |
-| `afficher_hote(h)` | `[STATION]` + MAC + IP |
-| `afficher_commutateur(c)` | `[COMMUTATEUR]` + MAC + ports + priorité + table |
-| `afficher_equipement(e)` | Appelle `afficher_hote` ou `afficher_commutateur` selon le type |
+Fonctions de création (`creer_hote`, `creer_commutateur`, `creer_reseauLocal`) et d'affichage (`afficher_mac`, `afficher_ipv4`, `afficher_table`, `afficher_hote`, `afficher_commutateur`, `afficher_equipement`).
 
 Le graphe (`graphe.h` / `graphe.c`) est repris des TPs de mathématiques : il stocke les sommets (équipements) et les arêtes (liens entre équipements) avec leur poids.
 
@@ -146,14 +123,14 @@ Le graphe (`graphe.h` / `graphe.c`) est repris des TPs de mathématiques : il st
 
 Chargement d'une architecture réseau depuis un fichier texte, dans `lecture_fichier.h` et `lecture_fichier.c`.
 
-#### Format du fichier de configuration
+Format du fichier :
 
 ```
 nb_equipements nb_liens
-2;MAC;nb_ports;priorite       ← commutateur (type 2)
-1;MAC;IP                      ← station (type 1)
+2;MAC;nb_ports;priorite       <- commutateur (type 2)
+1;MAC;IP                      <- station (type 1)
 ...
-s1;s2;poids                   ← lien entre équipement s1 et s2
+s1;s2;poids                   <- lien entre equipement s1 et s2
 ...
 ```
 
@@ -172,26 +149,27 @@ Exemple (`Configs/config1.txt`) :
 0;3;4
 ```
 
-#### Fonctions implémentées
-
-| Fonction | Description |
-|---|---|
-| `parser_mac(chaine)` | Convertit `"AA:BB:CC:DD:EE:FF"` en `adresse_mac` |
-| `parser_ip(chaine)` | Convertit `"130.79.80.1"` en `adresse_ipv4` |
-| `lire_entete(f, nb_eq, nb_liens)` | Lit la première ligne et avance le curseur après le `\n` |
-| `lire_equipement(ligne, eq, g)` | Parse une ligne d'équipement et ajoute le sommet au graphe |
-| `lire_equipements(f, nb_eq, eq, g)` | Alloue le tableau et lit tous les équipements |
-| `lire_lien(ligne, g)` | Parse une ligne de lien et l'ajoute au graphe |
-| `lire_liens(f, nb_liens, g)` | Lit tous les liens |
-| `lire_fichier(chemin, eq, g)` | Point d'entrée : ouvre le fichier, orchestre les trois phases, retourne le nombre d'équipements |
+Fonctions : `parser_mac`, `parser_ip`, `lire_entete`, `lire_equipement`, `lire_equipements`, `lire_lien`, `lire_liens`, et le point d'entrée `lire_fichier` qui orchestre les trois phases (en-tête, équipements, liens).
 
 ---
 
-### Étape 3 - Commutation de trames Ethernet [En cours... Oscar MAGOULES]
+### Étape 3 - Commutation de trames Ethernet ✅ [Oscar MAGOULES]
+
+Définie dans `trame.h` / `trame.c`. La structure `trame_ethernet` reproduit fidèlement le format de la norme : préambule, SFD, MAC destination/source, type, données, bourrage, FCS.
+
+L'envoi d'une trame (`envoyer_trame`) simule un ping aller-retour entre deux stations. La trame est propagée récursivement de switch en switch ; chaque switch apprend la MAC source sur le port d'entrée (`apprendre_mac`). Les tables sont affichées avant/après pour visualiser l'apprentissage. Les ports bloqués par le STP stoppent la propagation, ce qui évite les boucles dans un réseau cyclique.
 
 ---
 
-### Étape 4 - Spanning Tree Protocol (STP)
+### Étape 4 - Spanning Tree Protocol (STP) ✅
+
+Défini dans `stp.h` / `stp.c`. Le protocole se déroule en trois phases, par échange de BPDU entre switchs :
+
+1. **Élection de la racine** : le switch de plus petite priorité (puis plus petite MAC en cas d'égalité) devient racine.
+2. **Calcul du meilleur chemin** : chaque switch détermine son coût minimal vers la racine.
+3. **Désignation des ports** : chaque port devient racine (R), désigné (D) ou bloqué (B).
+
+Les ports bloqués coupent les cycles tout en gardant tous les équipements joignables.
 
 ---
 
@@ -203,9 +181,7 @@ Depuis le dossier `Code/`, dans un terminal MSYS2 (Windows) ou bash (Linux) :
 make
 ```
 
-L'exécutable est généré dans `bin/reseau`.
-
-Pour recompiler from scratch :
+L'exécutable est généré dans `bin/reseau`. Pour repartir de zéro :
 
 ```bash
 make clean && make
@@ -221,55 +197,65 @@ Le programme fonctionne en mode interactif. Lancer depuis le dossier `Code/` :
 ./bin/reseau
 ```
 
-Une fois lancé, les commandes disponibles sont :
+Commandes disponibles :
 
 | Commande | Description |
 |---|---|
 | `charger <fichier>` | Charge un réseau depuis un fichier de configuration |
-| `afficher_equipements` | Affiche tous les équipements du réseau chargé |
-| `afficher_table <index>` | Affiche la table de commutation du commutateur à l'index donné |
-| `afficher_graphe` | Affiche les liens et poids du graphe |
+| `afficher_equipements` | Liste tous les équipements avec leur index |
+| `afficher_table <index>` | Affiche la table de commutation d'un switch |
+| `afficher_graphe` | Affiche les liens et leurs poids |
+| `stp` | Lance le protocole STP |
+| `afficher_stp` | Affiche le résultat du STP (voisin / port par switch) |
+| `envoyer <src> <dest>` | Simule un ping aller-retour entre deux stations |
+| `etat <index>` | Détail des états de ports STP d'un switch (R/D/B) |
 | `aide` | Affiche la liste des commandes |
 | `quitter` | Quitte le programme |
+
+Note : la commande `envoyer` nécessite que le STP ait été lancé au préalable. Charger un nouveau réseau réinitialise le STP.
 
 Exemple de session :
 
 ```
-=== Simulateur de reseau local ===
-Tapez 'aide' pour la liste des commandes.
+====== Simulateur de reseau local ======
+
+Tapez 'aide' pour la liste des commandes
 
 > charger ../Configs/config1.txt
-Reseau charge : 4 equipement(s), 3 lien(s).
 
-> afficher_equipements
-[0]   [COMMUTATEUR]
-  MAC      : 01:45:23:A6:F7:AB
-  Ports    : 8
-  Priorite : 1024
-  Table de commutation (0 entree(s)) :
-  +--------------------------+--------+
-  | (table vide)             |        |
-  +--------------------------+--------+
+Reseau charge : 3 equipement(s), 2 lien(s).
 
-[1]   [STATION]
-  MAC : 54:D6:A6:82:C5:23
-  IP  : 130.79.80.21
-...
+> stp
 
-> afficher_table 0
-Table de commutation du commutateur 0 :
-  +--------------------------+--------+
-  | (table vide)             |        |
-  +--------------------------+--------+
+========== LANCEMENT DU PROTOCOLE STP ==========
+  Phase 1 : election de la racine
+  Phase 2 : calcul du meilleur chemin vers la racine
+  Phase 3 : designation des ports
 
-> afficher_graphe
-Graphe : 4 sommet(s), 3 arete(s)
-  0 -- 1  (poids 4)
-  0 -- 2  (poids 19)
-  0 -- 3  (poids 4)
+> envoyer 1 2
+
+========== PING ALLER : 54:D6:A6:82:C5:01 --> 54:D6:A6:82:C5:02 ==========
+  ...
+  Station  54:D6:A6:82:C5:02  << LIVREE
 
 > quitter
+
 Au revoir.
+```
+
+---
+
+## Tests mémoire
+
+Le programme passe Valgrind sans fuite ni erreur :
+
+```bash
+valgrind --leak-check=full ./bin/reseau
+```
+
+```
+All heap blocks were freed -- no leaks are possible
+ERROR SUMMARY: 0 errors from 0 contexts
 ```
 
 ---
