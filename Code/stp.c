@@ -332,32 +332,45 @@ static void phase3_designer_ports(contexte_stp *ctx, int nb_sw, equipement *eq)
 void afficher_stp(contexte_stp *ctx, size_t nb_sw, equipement *eq)
 {
     printf("\n========== RESULTAT STP ==========\n");
+    
     for (size_t i = 0; i < nb_sw; i++) {
-        adresse_mac *mac_sw  = &eq[ctx[i].index_eq].com.mac;
+        
+        adresse_mac *mac_sw = &eq[ctx[i].index_eq].com.mac;
         bool est_racine = comparer_mac(mac_sw, &ctx[i].mac_racine) == 0;
 
-        printf("\nSwitch [%zu] ", ctx[i].index_eq);
-        afficher_mac(*mac_sw);
-        if (est_racine) printf(" [RACINE]");
-        printf("\n  Racine : ");
-        afficher_mac(ctx[i].mac_racine);
-        printf("  cout=%d\n", ctx[i].cout_vers_racine);
+        char buf_sw[18];
+        snprintf(buf_sw, sizeof(buf_sw), "%02X:%02X:%02X:%02X:%02X:%02X",
+                 mac_sw->octets[0], mac_sw->octets[1], mac_sw->octets[2],
+                 mac_sw->octets[3], mac_sw->octets[4], mac_sw->octets[5]);
 
-        /* affiche le numéro de port et le voisin connecté
-           pour voir l'état (D/R/B) : commande 'etat <index>' */
-        printf("  +--------+---------------------------+\n");
-        printf("  |  Port  | Voisin (MAC)              |\n");
-        printf("  +--------+---------------------------+\n");
+        char buf_racine[18];
+        adresse_mac r = ctx[i].mac_racine;
+        snprintf(buf_racine, sizeof(buf_racine), "%02X:%02X:%02X:%02X:%02X:%02X",
+                 r.octets[0], r.octets[1], r.octets[2],
+                 r.octets[3], r.octets[4], r.octets[5]);
+
+        printf("\nSwitch [%u] %s%s\n",
+               (unsigned)ctx[i].index_eq, buf_sw,
+               est_racine ? " [RACINE]" : "");
+        printf("\n  Racine : %s  (cout %d)\n", buf_racine, ctx[i].cout_vers_racine);
+
+        printf("\n  +-------------------+--------+\n");
+        printf("  | Voisin (MAC)      |  Port  |\n");
+        printf("  +-------------------+--------+\n");
+
         for (int p = 0; p < ctx[i].nb_ports; p++) {
             sommet v = ctx[i].ports[p].voisin;
-            printf("  |   %2d   | ", p);
-            if (eq[v].type == TYPE_COMMUTATEUR) afficher_mac(eq[v].com.mac);
-            else                                afficher_mac(eq[v].ht.mac);
-            printf(" |\n");
+            adresse_mac mv = (eq[v].type == TYPE_COMMUTATEUR)
+                             ? eq[v].com.mac : eq[v].ht.mac;
+            char buf_v[18];
+            snprintf(buf_v, sizeof(buf_v), "%02X:%02X:%02X:%02X:%02X:%02X",
+                     mv.octets[0], mv.octets[1], mv.octets[2],
+                     mv.octets[3], mv.octets[4], mv.octets[5]);
+            printf("  | %-17s | %6d |\n", buf_v, p);
         }
-        printf("  +--------+---------------------------+\n");
+        printf("  +-------------------+--------+\n");
     }
-    printf("\n(utilisez 'etat <index>' pour le detail d'un equipement)\n");
+    printf("\n(utilisez 'etat <index>' pour le detail d'un equipement)\n\n");
 }
 
 /* Affiche le détail des ports STP d'un switch donné par son index dans equipements[].
@@ -365,42 +378,52 @@ void afficher_stp(contexte_stp *ctx, size_t nb_sw, equipement *eq)
 void afficher_etat_ports(contexte_stp *ctx, size_t nb_sw,
                           equipement *eq, size_t idx_eq)
 {
-    /* trouver le contexte STP de ce switch */
     contexte_stp *c = NULL;
     for (size_t i = 0; i < nb_sw; i++)
         if (ctx[i].index_eq == (sommet)idx_eq) { c = &ctx[i]; break; }
 
     if (!c) {
-        printf("L'equipement %zu n'est pas un switch ou n'a pas de contexte STP.\n", idx_eq);
+        printf("L'equipement %u n'est pas un switch ou n'a pas de contexte STP.\n",
+               (unsigned)idx_eq);
         return;
     }
 
     adresse_mac *mac_sw = &eq[idx_eq].com.mac;
     bool est_racine = comparer_mac(mac_sw, &c->mac_racine) == 0;
 
-    printf("\n=== Etat des ports du switch [%zu] ", idx_eq);
-    afficher_mac(*mac_sw);
-    if (est_racine) printf(" [RACINE]");
-    printf(" ===\n");
-    printf("  Racine connue : ");
-    afficher_mac(c->mac_racine);
-    printf("  (cout %d)\n\n", c->cout_vers_racine);
+    char buf_sw[18];
+    snprintf(buf_sw, sizeof(buf_sw), "%02X:%02X:%02X:%02X:%02X:%02X",
+             mac_sw->octets[0], mac_sw->octets[1], mac_sw->octets[2],
+             mac_sw->octets[3], mac_sw->octets[4], mac_sw->octets[5]);
 
-    printf("  +--------+--------+\n");
-    printf("  |  Port  |  Etat  |\n");
-    printf("  +--------+--------+\n");
+    char buf_racine[18];
+    adresse_mac r = c->mac_racine;
+    snprintf(buf_racine, sizeof(buf_racine), "%02X:%02X:%02X:%02X:%02X:%02X",
+             r.octets[0], r.octets[1], r.octets[2],
+             r.octets[3], r.octets[4], r.octets[5]);
+
+    printf("\n=== Etat des ports du switch [%u] %s%s ===\n",
+           (unsigned)idx_eq, buf_sw, est_racine ? " [RACINE]" : "");
+    printf("  Racine connue : %s  (cout %d)\n\n", buf_racine, c->cout_vers_racine);
+
+    printf("  +--------------+--------+\n");
+    printf("  |     Etat     |  Port  |\n");
+    printf("  +--------------+--------+\n");
 
     for (int p = 0; p < c->nb_ports; p++) {
+        
         const char *label;
+        
         switch (c->ports[p].etat) {
-            case PORT_DESIGNE: label = "D (designe)"; break;
-            case PORT_RACINE:  label = "R (racine) "; break;
-            case PORT_BLOQUE:  label = "B (bloque) "; break;
-            default:           label = "? (inconnu)"; break;
+            case PORT_DESIGNE: label = "D (designe)  "; break;
+            case PORT_RACINE:  label = "R (racine)   "; break;
+            case PORT_BLOQUE:  label = "B (bloque)   "; break;
+            default:           label = "? (inconnu)  "; break;
         }
-        printf("  |   %2d   | %s |\n", p, label);
+        
+        printf("  | %s | %6d |\n", label, p);
     }
-    printf("  +--------+--------+\n");
+    printf("  +--------------+--------+\n");
 }
 
 /* ============================================================

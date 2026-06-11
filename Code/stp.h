@@ -24,8 +24,8 @@ typedef enum {
 
 /* Un port vu par le STP : son voisin et son état */
 typedef struct {
-    sommet    voisin; // index de l'équipement connecté à ce port
-    etat_port etat;   // D, R ou B après convergence
+    sommet      voisin;   // index de l'équipement connecté à ce port
+    etat_port   etat;     // D, R ou B après convergence
 } port_stp;
 
 /* Contexte STP d'un switch : tout ce qu'il sait sur lui-même et la racine.

@@ -72,22 +72,26 @@ void afficher_ipv4(adresse_ipv4 ip)
 /* Affiche la table de commutation d'un switch sous forme de tableau */
 void afficher_table(const table_commutation *t)
 {
-    printf("  +--------------------------+--------+\n");
-    printf("  | Adresse MAC              |  Port  |\n");
-    printf("  +--------------------------+--------+\n");
+    printf("  +-------------------+--------+\n");
+    printf("  | Adresse MAC       |  Port  |\n");
+    printf("  +-------------------+--------+\n");
 
     if (t->nb_entrees == 0) {
-        printf("  | (table vide)             |        |\n"); // aucune station apprise
+        printf("  | (table vide)      |        |\n");
     } else {
         for (int i = 0; i < MAX_ENTREES_TABLE; i++) {
-            if (t->entrees[i].valide) { // on n'affiche que les cases occupées
-                printf("  | ");
-                afficher_mac(t->entrees[i].mac);
-                printf(" |  %4d  |\n", t->entrees[i].port);
+            if (t->entrees[i].valide) {
+                // formatter la MAC dans un buffer pour pouvoir l'aligner
+                char buf[18];
+                adresse_mac m = t->entrees[i].mac;
+                snprintf(buf, sizeof(buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+                         m.octets[0], m.octets[1], m.octets[2],
+                         m.octets[3], m.octets[4], m.octets[5]);
+                printf("  | %-17s | %6d |\n", buf, t->entrees[i].port);
             }
         }
     }
-    printf("  +--------------------------+--------+\n");
+    printf("  +-------------------+--------+\n");
 }
 
 /* Affiche une station avec sa MAC et son IP */
