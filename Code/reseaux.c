@@ -50,7 +50,7 @@ int tokeniser(char *ligne, char *tokens[], int max)
 
 int verifier_stp(void) {
     if (!stp_lance) {
-        printf("\nSTP non lance. Utilisez : stp\n\n");
+        printf("\nSTP non lance. Utilisez : 'stp'\n\n");
         return 0;
     }
     return 1;
@@ -70,6 +70,15 @@ void cmd_charger(int argc, char *argv[])
     {
         free(eq);
         deinit_graphe(&g);
+    }
+
+    /* réinitialiser le STP : il ne correspond plus au nouveau réseau */
+    if (stp_lance)
+    {
+        free(ctx_stp);
+        ctx_stp   = NULL;
+        nb_sw     = 0;
+        stp_lance = 0;
     }
 
     g     = init_graphe();
