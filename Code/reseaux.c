@@ -253,7 +253,7 @@ void boucle_interactive(void)
         else printf("\nCommande inconnue : '%s'. Tapez 'aide'.\n\n", cmd);
     }
 
-    printf("\nAu revoir.\n");
+    printf("\nBye Bye...\n");
 }
 
 /* ============================================================
@@ -270,9 +270,13 @@ int main(void) {
         deinit_graphe(&g);
     }
 
+    /* réinitialiser le STP : il ne correspond plus au nouveau réseau */
     if (stp_lance)
     {
         free(ctx_stp);
+        ctx_stp   = NULL;
+        nb_sw     = 0;
+        stp_lance = 0;
     }
 
     return 0;
