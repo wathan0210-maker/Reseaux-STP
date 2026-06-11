@@ -240,7 +240,7 @@ Reseau charge : 3 equipement(s), 2 lien(s).
 
 > quitter
 
-Au revoir.
+Bye Bye...
 ```
 
 ---
